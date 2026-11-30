@@ -21,6 +21,7 @@ MAP = {
     'com161-w4-loops': 'py4',
     'com161-w5-functions': 'py5',
     'com161-ai-prompting': 'py6',
+    'com161-w6-files-errors': 'py7',
 }
 
 

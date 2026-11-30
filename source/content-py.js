@@ -1247,5 +1247,464 @@ Then: trace the code yourself, check 39.9 / 40 / 70 boundaries, and make sure yo
   ]
 },
 
+/* ------------------------------------------------------------------ */
+{
+  id: 'py7', week: 6, title: 'Files and error handling',
+  summary: 'Opening, writing, appending and reading text files, file paths, records and fields, split() and a first look at lists, types of error, and try/except/else/finally.',
+  notes: `
+## Why files
+So far input came from the keyboard and output went to the screen. Files let a program **keep data** after it ends and process far more of it. Every file job has three steps:
+1. **Open** the file
+2. **Process** it (read or write)
+3. **Close** it
+
+This week uses the simplest type, the **text file** (.txt). Remember that programs should still have a «main()» function.
+
+## File paths
+- **Absolute path**: the full path with drive letter, e.g. «C:\\COM161\\WK6\\test.py».
+- **Relative path**: relative to the current working directory, e.g. just «test.py» if you are working in «C:\\COM161\\WK6».
+- **Don't use absolute paths in your programs.** They break when you copy the program somewhere else (e.g. a memory stick), and a Windows path won't work on UNIX.
+
+## User privileges and roles
+Things a user might be allowed to do with a file: **create, open, read, write, append, delete**. These are **user privileges**, and the user's **role** decides them:
+| Role | Typical privileges |
+|---|---|
+| End-user | Open and read only |
+| Administrator | Read and append |
+| Owner | Create, read, write, append and delete |
+
+## Opening a file
+~~~
+file_variable = open(filename, mode)
+~~~
+| Mode | Meaning |
+|---|---|
+| «'r'» | Read only. Error if the file doesn't exist. |
+| «'w'» | Write. **Erases** an existing file, or creates it if missing. |
+| «'a'» | Append. Writes go on the **end**; creates the file if missing. |
+
+## Writing
+~~~
+user_file = open('test.txt', 'w')
+for i in range(1, 11):
+    user_file.write('Line ' + str(i) + '\\n')   # only strings can be written
+user_file.close()
+~~~
+- «write()» only takes **strings**, so convert numbers with «str()».
+- «write()» does **not** add a newline. Add «'\\n'» yourself (the slides' «'/n'» is a typo: it is a backslash).
+- Use «'a'» to add to an existing file; «'w'» would wipe it.
+- Always **close** the file: it makes sure the data is actually saved to disk and frees the file for other programs.
+
+## Reading
+| Method | What it does |
+|---|---|
+| «.read()» | Whole file as one string. Fine to print, not for processing. |
+| «.readline()» | The next line, **including** its «\\n». Returns «''» at the end of the file. |
+| «for line in file:» | Loops through every line and stops at the end. **Recommended** for large files. |
+~~~
+total = 0
+infile = open('numbers.txt', 'r')
+for line in infile:
+    total += float(line)      # everything read is a string
+infile.close()
+print(f'Total: {total:.2f}')
+~~~
+- Everything read from a file is a **string**: convert with «int()» or «float()». These ignore a trailing «\\n», so no strip is needed.
+- Printing a line gives a blank line after it because the line already ends in «\\n». Remove it with «line.rstrip('\\n')» (or «.strip()», which also removes spaces).
+- If you don't use the loop variable, write «for _ in file:».
+
+## Records and fields
+A **record** is the complete set of data about one item; a **field** is one piece of data in it. In «coffee.txt» each line is a record and the fields are separated by a comma and space (the **delimiter**):
+~~~
+Java, Dark, Beans, 10
+Blue Mountain, Light, Ground, 5
+~~~
+~~~
+for line in coffee_file:
+    descr, qty = line.strip().split(', ')   # unpack into two variables
+~~~
+«split(', ')» breaks the string at each delimiter. The number of variables must match the number of fields, or you get a «ValueError».
+
+## A first look at lists
+A **list** is an ordered collection of items in square brackets: «fruits = ['apple', 'banana', 'cherry']». «split()» returns a list, so instead of separate variables you can write:
+~~~
+record = line.strip().split(', ')
+record[0]      # 'Java'  (description)
+record[1]      # '10'    (quantity, still a string)
+len(record)    # 2
+~~~
+Indexes start at **0**. Lists are covered fully in week 7.
+
+## Exceptions and tracebacks
+An **exception** is something unplanned during running that would crash the program. Python prints a red **traceback** naming the error type and the line, e.g. typing text when a number was expected gives a «ValueError».
+
+## Three types of error
+| Type | What it is | How to find it |
+|---|---|---|
+| **Syntax** | Breaks the language rules: misspelling, missing colon or bracket. E.g. «SyntaxError: unexpected EOF while parsing» when a bracket isn't closed. | The IDE points to the line, or the one just before. Read the message. |
+| **Semantic (logic)** | Runs but does the wrong thing. Python gives no message. | Reason backwards from the output, add print statements, use the debugger, test valid and invalid inputs. |
+| **Run-time** | Crashes or misbehaves while running: an **exception**. | Predict them and handle them with try/except. |
+
+Causes of exceptions: bad user input, a missing or deleted file, a lost network connection, a user disconnecting, a function given a bad argument.
+
+## Why handle them
+Users don't want crashes or incomprehensible messages, and you shouldn't expose your program's inner workings. Doing nothing or aborting isn't acceptable. Either take the user back to a restore point or carry on and tell them, in plain language, what happened. **Handling exceptions is professional practice.**
+
+## try / except / else / finally
+~~~
+try:
+    infile = open('cofee.txt', 'r')     # misspelt on purpose
+    qty = int(infile.readline())
+except FileNotFoundError:
+    print('Sorry, the coffee file could not be found.')
+except ValueError:
+    print('The file contains something that is not a number.')
+except Exception as e:
+    print(f'Unexpected error: {e}')
+else:
+    print('Quantity:', qty)              # only if no exception
+    infile.close()
+finally:
+    print('Finished.')                   # always runs
+~~~
+- **try**: the code that might fail.
+- **except ExceptionName**: runs if that error happens. Put specific ones first. A bare «except:» or «except Exception» catches anything.
+- **else**: runs only if **no** error was raised.
+- **finally**: runs **whatever** happens, error or not.
+- Common names: «ValueError» (bad conversion), «ZeroDivisionError», «FileNotFoundError» (the slides call it IOError, its older parent name), «IndexError», «TypeError».
+
+## Good practice
+- **Limit your handling**: use an «if» where you can (e.g. check a divisor isn't zero); bring in exceptions when an «if» can't cover it. File handling nearly always needs try/except.
+- **raise** an exception yourself when your code can't continue: «raise Exception('Sorry, no numbers below zero')».
+- **Reassure the user**: friendly, non-technical messages.
+- After an error, either **crash gracefully** and start again, or **deal with it and carry on**. Both are valid; both have problems.
+- Self-study: a «with» block closes the file for you, even if an error happens:
+~~~
+with open('log.txt', 'a') as f:
+    f.write('Done\\n')
+~~~
+`,
+  cards: [
+    ['What are the three steps of file handling?', '1. Open the file  2. Process it  3. Close it'],
+    ['Absolute vs relative file path?', 'Absolute gives the full path and drive (C:\\COM161\\WK6\\test.py). Relative is from the current working directory (test.py).'],
+    ['Why avoid absolute file paths in a program?', 'The program breaks if copied elsewhere (e.g. a memory stick), and Windows paths don\'t work on UNIX.'],
+    ['List the six file user privileges.', 'Create, open, read, write, append, delete.'],
+    ['Which file privileges would an owner, administrator and end-user typically have?', 'Owner: create, read, write, append, delete. Administrator: read and append. End-user: open and read.'],
+    ['Syntax to open a file?', '«file_variable = open(filename, mode)»'],
+    ['What does mode «\'r\'» do?', 'Opens for reading only. Error if the file does not exist.'],
+    ['What does mode «\'w\'» do?', 'Opens for writing. Erases an existing file\'s contents, or creates the file if it doesn\'t exist.'],
+    ['What does mode «\'a\'» do?', 'Opens for appending: writes go on the end. Creates the file if it doesn\'t exist.'],
+    ['Why must you close a file?', 'To make sure everything is actually written (flushed) to disk and to release the file for other programs.'],
+    ['What type of data can «write()» take?', 'Only strings. Convert numbers with «str()» first.'],
+    ['Does «write()» add a newline?', 'No. Add «\'\\n\'» yourself, e.g. «f.write(str(n) + \'\\n\')».'],
+    ['«read()» vs «readline()»?', '«read()» returns the whole file as one string. «readline()» returns the next line including its «\\n».'],
+    ['Best way to read a large file line by line?', '«for line in file:», which stops automatically at the end of the file.'],
+    ['What type is everything read from a text file?', 'A string. Convert with «int()» or «float()» to do maths.'],
+    ['Why does printing lines from a file add blank lines?', 'Each line already ends in «\\n» and print adds another. Use «line.rstrip(\'\\n\')».'],
+    ['Do you need to strip «\\n» before «int(line)»?', 'No. «int()» and «float()» ignore surrounding whitespace, including a trailing newline.'],
+    ['What does «for _ in file:» mean?', 'The underscore shows the loop variable isn\'t used.'],
+    ['Record vs field?', 'A record is the complete set of data for one item (one line). A field is one piece of data within it.'],
+    ['What is a delimiter?', 'The character(s) separating fields in a record, e.g. «", "» in coffee.txt.'],
+    ['What does «\'Java, 10\'.split(\', \')» return?', 'The list «[\'Java\', \'10\']».'],
+    ['What is a list?', 'An ordered collection of items of any type in square brackets, e.g. «[\'apple\', \'banana\']». First index is 0.'],
+    ['What is an exception?', 'Something unplanned at run time that would crash the program.'],
+    ['What is a traceback?', 'The red error message showing the error type and the line where it happened.'],
+    ['Three types of error?', 'Syntax (breaks language rules), semantic/logic (runs but does the wrong thing), run-time (crashes while running: exceptions).'],
+    ['How do you track down a semantic error?', 'Reason back from the output, add print statements, step through with a debugger, test valid and invalid inputs.'],
+    ['What does «SyntaxError: unexpected EOF while parsing» mean?', 'Python hit the End Of File before a structure was finished, e.g. an unclosed bracket or an empty loop or function body.'],
+    ['Give four causes of run-time exceptions.', 'Bad user input, a missing or deleted file, a lost network connection, a function passed a bad argument (also: user disconnects).'],
+    ['What two responses to run-time errors are NOT acceptable?', 'Doing nothing, or aborting the program.'],
+    ['When does the «else» block of a try run?', 'Only when no exception was raised in the try block.'],
+    ['When does the «finally» block run?', 'Always, whether or not an exception happened.'],
+    ['What happens with «except:» and no name?', 'It catches any exception.'],
+    ['Exception for «int(\'four\')»?', '«ValueError»'],
+    ['Exception for opening a missing file to read?', '«FileNotFoundError» (a kind of «OSError», which the slides call IOError).'],
+    ['How do you raise your own exception?', '«raise Exception(\'Sorry, no numbers below zero\')»'],
+    ['Should you use exception handling for everything?', 'No. Use if statements where they can handle it; use exceptions when they can\'t.'],
+    ['What does a «with» block do for files?', 'Opens the file and closes it automatically at the end of the block, even if an error happens.'],
+  ],
+  mcq: [
+    ['Which mode erases the file if it already exists?', ['«\'r\'»', '«\'w\'»', '«\'a\'»', 'None of them'], 1, '«\'w\'» starts from empty; use «\'a\'» to keep the contents.'],
+    ['You want to add a line to the end of an existing log file. Which mode?', ['«\'r\'»', '«\'w\'»', '«\'a\'»', '«\'e\'»'], 2, 'Append mode writes at the end.'],
+    ['What happens when you open a file that does not exist with mode «\'r\'»?', ['It is created', 'A FileNotFoundError', 'It returns an empty string', 'Nothing'], 1, 'Only «\'w\'» and «\'a\'» create files.'],
+    ['Which line writes the number «n» to a file correctly?', ['«f.write(n)»', '«f.write(n + \'\\n\')»', '«f.write(str(n) + \'\\n\')»', '«f.write(int(n))»'], 2, 'write() only accepts strings.'],
+    ['«C:\\COM161\\WK6\\test.py» is an example of…', ['A relative path', 'An absolute path', 'A delimiter', 'A record'], 1, 'It gives the full path and drive.'],
+    ['Which method reads the whole file as a single string?', ['«readline()»', '«read()»', '«readlines()»', '«open()»'], 1, 'Good for printing, not for processing.'],
+    ['Reading «45\\n» from a file and calling «int()» on it gives…', ['45', 'An error because of the newline', '«\'45\'»', '45.0'], 0, 'int() ignores the trailing newline.'],
+    ['Why use «line.rstrip(\'\\n\')» before printing?', ['To convert it to a number', 'To avoid an extra blank line', 'To close the file', 'To split the fields'], 1, 'The line already ends with a newline.'],
+    ['In «Java, Dark, Beans, 10», the whole line is a…', ['Field', 'Record', 'Delimiter', 'Mode'], 1, 'Each part is a field; the line is a record.'],
+    ['What does «record = \'Java, 10\'.split(\', \')» make «record[1]»?', ['«\'Java\'»', '«10»', '«\'10\'»', 'An error'], 2, 'Indexes start at 0, and split gives strings.'],
+    ['What happens with «descr, qty = \'Java, Dark, Beans, 10\'.split(\', \')»?', ['descr = Java, qty = 10', 'ValueError: too many values to unpack', 'qty gets the rest', 'TypeError'], 1, 'Four fields, two variables.'],
+    ['A program runs but gives the wrong average. This is a…', ['Syntax error', 'Semantic (logic) error', 'Run-time error', 'Traceback'], 1, 'Python gives no message for logic errors.'],
+    ['Forgetting a closing bracket is a…', ['Syntax error', 'Semantic error', 'Run-time error', 'Logic error'], 0, 'It breaks the language rules.'],
+    ['Which block runs only if no exception was raised?', ['try', 'except', 'else', 'finally'], 2, 'finally runs every time.'],
+    ['Which block always runs?', ['try', 'except', 'else', 'finally'], 3, 'Error or no error.'],
+    ['Which is NOT a sensible response to a run-time error?', ['Explain the problem in plain language', 'Return the user to a restore point', 'Let the program crash with a traceback', 'Let the user carry on'], 2, 'Doing nothing or aborting is not acceptable.'],
+    ['The lecture says you should use exception handling…', ['For every line of code', 'Only when an if statement can\'t handle the situation', 'Never in file handling', 'Instead of testing'], 1, 'Limit your handling; files almost always need it.'],
+    ['Which keyword throws an exception on purpose?', ['throw', 'raise', 'except', 'error'], 1, '«raise Exception(\'message\')».'],
+    ['«float(\'abc\')» raises…', ['TypeError', 'ValueError', 'ZeroDivisionError', 'NameError'], 1, 'The string can\'t be converted.'],
+    ['Why must you close a file after writing?', ['To delete it', 'To make sure the data is saved and release the file', 'To convert it to text', 'Python can\'t open two files'], 1, 'Data may sit in a buffer until the file is closed.'],
+  ],
+  blanks: [
+    'File handling has three steps: open, {{process}}, close.',
+    'To open a file use «file_variable = {{open}}(filename, mode)».',
+    'Mode «\'{{r}}\'» opens a file for reading only.',
+    'Mode «\'w\'» {{erases|deletes|overwrites|wipes}} an existing file.',
+    'Mode «\'{{a}}\'» adds data to the end of a file.',
+    'Only {{strings|string|text}} can be written to a text file, so convert numbers with «{{str}}()».',
+    'Each line read from a file ends with the escape sequence {{\\n}}.',
+    'A {{relative}} file path is given in relation to the current working directory.',
+    'A {{record}} is the complete set of data for one item; a {{field}} is one piece of data in it.',
+    'The characters separating fields, like «", "», are called the {{delimiter}}.',
+    '«line.split(\', \')» returns a {{list}}.',
+    'Errors that break the language rules are {{syntax}} errors.',
+    'Code that runs but does the wrong thing has a {{semantic|logic}} error.',
+    'Run-time errors are also called {{exceptions}}.',
+    'The red error message Python prints is called a {{traceback}}.',
+    'The {{else}} block runs only if no exception was raised.',
+    'The {{finally}} block runs whether or not an error happened.',
+    'Use the {{raise}} keyword to throw your own exception.',
+  ],
+  exercises: [
+    {
+      title: 'Read and add to a grocery list (Lab 6, task 1)',
+      task: '(a) Write «read_grocery_list(filename)» that opens the file, reads it and returns the contents; «main()» prints them. (b) Add «add_items(filename)» that uses a for loop to ask for 5 items and appends each to the file. «main()» calls «add_items», then «read_grocery_list», then prints.',
+      solution: `~~~
+def read_grocery_list(filename):
+    file = open(filename, 'r')
+    contents = file.read()
+    file.close()
+    return contents
+
+def add_items(filename):
+    print('Please enter 5 grocery items:')
+    file = open(filename, 'a')          # 'a' keeps the existing items
+    for i in range(5):
+        item = input(f'Item {i + 1}: ')
+        file.write(item + '\\n')
+    file.close()
+
+def main():
+    filename = 'grocery_list.txt'
+    add_items(filename)
+    grocery_contents = read_grocery_list(filename)
+    print(grocery_contents)
+
+main()
+~~~
+Watch out: the posted answer file has the filename misspelt as «grocery_lit.txt». Because «'a'» creates a missing file, it would quietly start a new list instead of adding to the real one.`
+    },
+    {
+      title: 'Stock statistics with error handling (Lab 6, task 2)',
+      task: '«stock.txt» holds one stock value (in pounds) per line. Write «analyze_stock_file(filename)» that returns the number of records, the maximum, the minimum and the average. Handle FileNotFoundError, ValueError and any other exception. «main()» unpacks the four values and prints them to 2 decimal places.',
+      solution: `~~~
+def analyze_stock_file(filename):
+    num_records = 0
+    max_value = None
+    min_value = None
+    total_sum = 0
+    try:
+        file = open(filename, 'r')
+    except FileNotFoundError:
+        print(f"The file '{filename}' was not found.")
+        return None
+    try:
+        for line in file:
+            value = float(line.strip())
+            num_records += 1
+            if max_value is None or value > max_value:
+                max_value = value
+            if min_value is None or value < min_value:
+                min_value = value
+            total_sum += value
+        avg_value = total_sum / num_records
+        return num_records, max_value, min_value, avg_value
+    except ValueError:
+        print('Error: make sure the file only contains numbers.')
+    except ZeroDivisionError:
+        print('The file is empty.')
+    except Exception as e:
+        print(f'An error occurred: {e}')
+    finally:
+        file.close()
+
+def main():
+    results = analyze_stock_file('stock.txt')
+    if results:
+        num_records, max_value, min_value, avg_value = results
+        print(f'Number of daily records: {num_records}')
+        print(f'Maximum stock value: £{max_value:.2f}')
+        print(f'Minimum stock value: £{min_value:.2f}')
+        print(f'Average stock value: £{avg_value:.2f}')
+
+main()
+~~~
+Why the open has its own try: in the posted answer «file.close()» sits in «finally», so a missing file causes a second error (the variable «file» was never set). Opening first, then using «finally» only once the file exists, avoids that. A blank line in the file would also raise ValueError, so you could skip lines where «line.strip()» is empty.`
+    },
+    {
+      title: 'Count names (Lab 6, task 3)',
+      task: '«names.txt» has one first name per line. Write «count_names(file_name)» that returns how many non-blank lines there are, and «count_occurrences(file_name, target_name)» that returns how many times a name the user enters appears. «main()» prints both.',
+      solution: `~~~
+def count_names(file_name):
+    file = open(file_name, 'r')
+    count = 0
+    for line in file:
+        if line.strip():            # '' is False, so blank lines are skipped
+            count += 1
+    file.close()
+    return count
+
+def count_occurrences(file_name, target_name):
+    file = open(file_name, 'r')
+    count = 0
+    for line in file:
+        if line.strip() == target_name:
+            count += 1
+    file.close()
+    return count
+
+def main():
+    file_name = 'names.txt'
+    print(f'Total number of names in the file: {count_names(file_name)}')
+    target_name = input('Enter the name to search for: ')
+    n = count_occurrences(file_name, target_name)
+    print(f"The name '{target_name}' occurs {n} times in the file.")
+
+main()
+~~~
+Self-study idea: read the file once into a list («names = [l.strip() for l in f if l.strip()]»), then use «len(names)» and «names.count(target)» instead of reading the file twice.`
+    },
+    {
+      title: 'Coffee records with roast and type (Lab 6, task 4a)',
+      task: 'Change «add_coffee_record.py» so each record stores four fields: description, roast, type and quantity, written as «Java, Dark, Beans, 20». Keep asking for records until the user says no.',
+      solution: `~~~
+def main():
+    another = 'y'
+    coffee_file = open('coffee.txt', 'a')
+    while another == 'y' or another == 'Y':
+        print('Enter the following coffee data:')
+        descr = input('Description: ')
+        roast = input('Roast: ')
+        coffee_type = input('Type: ')
+        qty = int(input('Quantity (in kg): '))
+        coffee_file.write(descr + ', ' + roast + ', ' + coffee_type + ', ' + str(qty) + '\\n')
+        another = input('Add another record? (Y = yes): ')
+    coffee_file.close()
+    print('Data appended to coffee.txt.')
+
+main()
+~~~
+Optional validation: loop until roast is in «('Dark', 'Medium', 'Light')» and type is «'Beans'» or «'Ground'».`
+    },
+    {
+      title: 'Search coffee by name or roast (Lab 6, task 4b)',
+      task: 'Give the user a menu: (a) search by description and print the matching records with a count and total quantity, (b) search by roast, print how many matched and the total quantity, and save those results to «Results.txt» with «writeResults(roast, count, quantity)», (c) quit.',
+      solution: `~~~
+def read_records():
+    records = []
+    coffee_file = open('coffee.txt', 'r')
+    for line in coffee_file:
+        if line.strip():
+            records.append(line.strip().split(', '))
+    coffee_file.close()
+    return records
+
+def searchDesc():
+    search = input('Enter a description to search for: ')
+    count = total = 0
+    for descr, roast, coffee_type, qty in read_records():
+        if descr == search:
+            print(f'{descr}: {roast} roast, {coffee_type}, {qty} kg')
+            count += 1
+            total += int(qty)
+    if count:
+        print('There are', count, 'records for', search, '- total', total, 'kg')
+    else:
+        print('That item was not found in the file.')
+
+def writeResults(roast, count, quantity):
+    user_file = open('Results.txt', 'a')
+    user_file.write(roast + ' ' + str(count) + ' ' + str(quantity) + '\\n')
+    user_file.close()
+
+def searchRoast():
+    search = input('Enter a roast to search for: ')
+    count = total = 0
+    for descr, roast, coffee_type, qty in read_records():
+        if roast == search:
+            count += 1
+            total += int(qty)
+    if count:
+        print(f'{search} roast was found {count} times. Total quantity {total} kg.')
+        writeResults(search, count, total)
+    else:
+        print('That roast was not found in the file.')
+
+def main():
+    while True:
+        print("a = search by name, b = search by roast, c = end")
+        choice = input('Enter choice: ')
+        if choice == 'a':
+            searchDesc()
+        elif choice == 'b':
+            searchRoast()
+        else:
+            print('End of program')
+            break
+
+main()
+~~~
+The lab's version calls «main()» again to repeat (recursion); a «while» loop does the same job. Note searches are case sensitive: «dark» won't match «Dark» unless you compare «.lower()» on both sides.`
+    },
+    {
+      title: 'Safe division with a log file (tutorial + Lab 6, task 5)',
+      task: 'Keep asking for two numbers (q to quit) and print the first divided by the second. Handle ValueError and ZeroDivisionError with friendly messages, use else for the success path and finally to print "End of Number Processing". Then log every successful division to «division_log.txt» with the operation count, the operands, the result and the date and time.',
+      solution: `~~~
+import datetime
+
+def main():
+    operation_count = 0
+    log_file = 'division_log.txt'
+    while True:
+        try:
+            first = input("Enter the first number (or 'q' to quit): ")
+            if first.lower() == 'q':
+                break
+            second = input('Enter the second number: ')
+            if second.lower() == 'q':
+                break
+            num1 = float(first)
+            num2 = float(second)
+            result = num1 / num2
+        except ValueError:
+            print('Error: please enter valid numbers.')
+        except ZeroDivisionError:
+            print("Error: you can't divide by zero!")
+        else:
+            operation_count += 1
+            print(f'Result: {result}')
+            stamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            with open(log_file, 'a') as f:
+                f.write(f'[{stamp}] Operation {operation_count}: {num1} / {num2} = {result}\\n')
+        finally:
+            print('End of Number Processing\\n')
+    print('Goodbye!')
+
+main()
+~~~
+Note: «break» inside try still runs the finally block first. «with open(...)» closes the file automatically.`
+    },
+    {
+      title: 'Spot the bugs',
+      task: 'This should save three scores and print their total. Find three problems.\n~~~\nout = open("scores.txt", "r")\nfor s in [12, 30, 7]:\n    out.write(s)\nout.close()\ntotal = 0\nfor line in open("scores.txt"):\n    total += line\nprint(total)\n~~~',
+      solution: `1. Mode «"r"» can't write: use «"w"».
+2. «write()» needs a string with a newline: «out.write(str(s) + "\\n")».
+3. Each line is a string: «total += int(line)».
+
+Also better: close the second file, or use «with open("scores.txt") as f:». Output once fixed: «49».`
+    },
+  ]
+},
+
   ]
 });

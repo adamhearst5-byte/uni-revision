@@ -281,7 +281,7 @@
     if (due) out.push({ title: 'Review ' + due + ' due flashcard' + (due === 1 ? '' : 's'), why: 'Reviewing on the day they are due is what makes them stick.', cta: 'Review now', attr: 'data-go="review"' });
     const wk = teachingWeek(today());
     TOPICS.forEach(function (t) {
-      if (wk && t.week === Math.min(wk, 5) && !S.read[t.id] && !used.has(t.id) && out.length < 5) {
+      if (wk && t.week === Math.min(wk, Math.max.apply(null, t.module.topics.map(function (x) { return x.week; }))) && !S.read[t.id] && !used.has(t.id) && out.length < 5) {
         used.add(t.id);
         out.push({ mod: t.module.id, title: 'Catch up on this week: ' + t.title, why: t.module.code + ' week ' + t.week + ' lecture. Read the notes while it is fresh.', cta: 'Read the notes', attr: topicAttr(t, 'notes') });
       }
@@ -313,7 +313,7 @@
     const learnt = TOPICS.reduce(function (n, t) { return n + topicCardStats(t).mastered; }, 0);
     let html = '<div class="stack">';
     html += '<div class="hello"><div class="stack" style="gap:6px"><span class="eyebrow">' + nice(today()) + '</span><h1>What to study today</h1>' +
-      '<p class="muted">Revision for COM106 Introduction to Databases and COM161 Problem Solving for Computing, weeks 1 to 5.</p></div>' +
+      '<p class="muted">Revision for COM106 Introduction to Databases and COM161 Problem Solving for Computing.</p></div>' +
       '<div class="row" style="gap:28px"><div class="stat"><b>' + st + '</b><span class="small muted">day streak</span></div>' +
       '<div class="stat"><b>' + learnt + '<span class="muted" style="font-size:1rem">/' + totalCards + '</span></b><span class="small muted">cards learnt</span></div></div></div>';
 
