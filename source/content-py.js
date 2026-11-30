@@ -3201,5 +3201,2040 @@ To resolve it: open the file (VS Code shows "current" and "incoming" changes), d
   ]
 },
 
+/* ------------------------------------------------------------------ */
+{
+  id: 'py12', week: 9, title: 'Classes and objects',
+  summary: 'Object-oriented programming: classes as blueprints, objects as instances, __init__ and self, instance and class attributes, instance, class and static methods, __str__, importing a class, and lists of objects.',
+  notes: `
+## The one line to remember
+**A class is a blueprint for an object.**
+
+## Why OOP
+So far you have solved problems with variables, selection, loops, files, lists, dictionaries and functions. That is **procedural programming**: the program is a recipe of steps. It struggles with complex real-world things such as students in a university, cars in a showroom or books in a library.
+
+**Object-oriented programming (OOP)** puts **objects** at the centre. An object represents a real-world entity that can be distinctly identified. OOP has been around since the mid 1960s, and it is a **paradigm, not a Python feature**: Java, C# and C++ use it too. Python is multi-paradigm, so you can mix styles.
+
+## Objects
+An object has:
+- a unique **identity** (a name that distinguishes it from other objects)
+- **properties** (also called state, attributes or data): data fields with current values
+- **behaviours**: **methods**, which are functions that belong to the object
+
+A person object: properties name, age, address; behaviours walk, talk.
+
+The car analogy: the engineering drawings are the **class**; a built car is an **object**. The pedals **hide** the complex mechanisms, so you can drive without knowing how the engine works.
+
+## Classes and instances
+- A **class** provides structure. It says an animal needs a name and an age, but not what any particular animal's name is. Like a blank **form**.
+- An **instance** (object) is a copy of the class with actual values. Like a **filled-in** form. You can fill in many copies.
+- Why not a list? With «['Rex', 4]» you must remember which element means what, and nothing guarantees each animal has both.
+
+## Defining a class
+~~~
+class Dog:
+    pass            # placeholder so the code runs
+~~~
+Use the «class» keyword and a name starting with a **capital letter**.
+
+## __init__, self and instance attributes
+~~~
+class Dog:
+    species = 'mammal'              # class attribute: same for every dog
+
+    def __init__(self, name, age):
+        self.name = name            # instance attributes: different per dog
+        self.age = age
+~~~
+- «__init__» initialises a new object's attributes. You **never call it yourself**; Python calls it automatically when you create an instance.
+- «self» refers to **the object itself**. It is always the first parameter of an instance method, and Python passes it for you.
+- **Instance attributes** («self.name») belong to one object. **Class attributes** («species») are shared by all instances.
+
+## Instantiating objects
+~~~
+fido = Dog('Fido', 3)
+mikey = Dog('Mikey', 6)
+print(fido.name, fido.age)      # Fido 3
+print(mikey.species)            # mammal
+~~~
+The two arguments go to «__init__»; «self» is filled in automatically.
+
+## Instance methods
+~~~
+class Dog:
+    species = 'mammal'
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def description(self):
+        return f'{self.name} is {self.age} years old'
+
+    def speak(self, sound):
+        return f'{self.name} says {sound}'
+
+    def __str__(self):
+        return f'Dog: {self.name}, {self.age}'
+
+fido = Dog('Fido', 3)
+print(fido.description())       # Fido is 3 years old
+print(fido.speak('Woof'))       # Fido says Woof
+print(fido)                     # Dog: Fido, 3   (print calls __str__)
+~~~
+«__str__» returns the details of an object as a string (like Java's «toString()»). You **override** it to decide what is shown. It should **return** text, not print it.
+
+## Class methods and static methods
+~~~
+class Dog:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        Dog.count += 1
+
+    @classmethod
+    def how_many(cls):              # cls is the class, not an object
+        return cls.count
+
+    @staticmethod
+    def human_years(age):           # helper: needs neither self nor cls
+        return age * 7
+
+Dog('Fido')
+Dog('Mikey')
+print(Dog.how_many())               # 2
+print(Dog.human_years(3))           # 21
+~~~
+| Method type | Decorator | First parameter | Use |
+|---|---|---|---|
+| Instance | none | «self» | Works with one object's data |
+| Class | «@classmethod» | «cls» | Works with the class, e.g. count of objects created |
+| Static | «@staticmethod» | none | Helper logically related to the class |
+
+## Worked example: Box
+~~~
+class Box:
+    def __init__(self, length, width, height):
+        self.length = length
+        self.width = width
+        self.height = height
+
+    def volume(self):
+        return self.length * self.width * self.height
+
+box1 = Box(2.5, 3.4, 4.8)
+print(f'The volume of the box is: {box1.volume()}')
+~~~
+
+## Importing a class from another file
+Keeping the class in one file and the program in another stops things getting unwieldy.
+~~~
+# student.py
+class Student:
+    def __init__(self, name, reg_no, course, year):
+        self.name = name
+        self.reg_no = reg_no
+        self.course = course
+        self.year = year
+
+    def __str__(self):
+        return f'{self.name} ({self.reg_no}) - {self.course}, year {self.year}'
+~~~
+~~~
+# main.py
+from student import Student       # from file_name import ClassName
+
+student1 = Student('Fred Jones', 'B001', 'Computing Systems', 'Two')
+print(student1)
+~~~
+Both files must be in the same folder. The file and the class can have different names.
+
+## Lists of objects
+~~~
+student_list = []
+student_list.append(Student('Fred Jones', 'B001', 'Computing Systems', 'Two'))
+student_list.append(Student('Mary Smith', 'B002', 'Software Engineering', 'One'))
+
+print('No of students created:', len(student_list))
+for student in student_list:
+    print(student)
+
+print(student_list[0].name)             # read a property
+student_list[0].name = 'Jimmy Smith'    # and overwrite it from outside
+~~~
+- To count objects you can use a class variable with a class method, or just «len()» of the list. **Go with the simplest.**
+- Anyone can change «student_list[0].name» from outside the class. Imagine that were a bank balance. Week 10 (encapsulation) deals with this.
+
+### Creating an object from a line of a file
+~~~
+line = 'Deanes, Belfast, 4.5, Fine dining'
+name, location, rating, kind = line.strip().split(', ')
+restaurant = Restaurant(name, location, float(rating), kind)
+~~~
+For many lines, loop over the file and append each object to a list.
+`,
+  cards: [
+    ['What is a class?', 'A blueprint for an object: it defines the attributes and behaviours a type of object has.'],
+    ['What is an object (instance)?', 'A copy of a class with actual values, like a filled-in form.'],
+    ['What is OOP?', 'Object-oriented programming: a paradigm where programs are built from objects that represent real-world entities.'],
+    ['What is procedural programming?', 'Structuring a program like a recipe: a set of steps in functions and code blocks that run in sequence.'],
+    ['Is OOP a Python concept?', 'No. It is a programming paradigm used by Java, C#, C++ and others. Python is multi-paradigm.'],
+    ['What three things does an object have?', 'A unique identity, properties (state/attributes/data) and behaviours (methods).'],
+    ['What is a method?', 'A function that belongs to an object or class.'],
+    ['How do you define a class?', '«class Dog:» with the name starting with a capital letter.'],
+    ['What does «pass» do in a class or function?', 'It is a placeholder where code will go later, so the code runs without an error.'],
+    ['What is «__init__» for?', 'It initialises a new object\'s attributes. Python calls it automatically when an instance is created.'],
+    ['What is «self»?', 'A reference to the object itself. It is the first parameter of every instance method and Python passes it automatically.'],
+    ['Instance attribute vs class attribute?', 'An instance attribute («self.name») is specific to one object. A class attribute is shared by all instances.'],
+    ['How do you create (instantiate) an object?', 'Call the class like a function: «fido = Dog(\'Fido\', 3)».'],
+    ['What does «__str__» do?', 'Returns a readable string describing the object. «print(obj)» calls it.'],
+    ['Should «__str__» print or return?', 'Return a string.'],
+    ['What is a class method?', 'A method marked «@classmethod» whose first parameter «cls» is the class, e.g. to return how many objects were created.'],
+    ['What is a static method?', 'A helper marked «@staticmethod» that is related to the class but uses neither «self» nor «cls».'],
+    ['How do you import a class from another file?', '«from file_name import ClassName», with both files in the same folder.'],
+    ['How do you store many objects?', 'Append them to a list: «student_list.append(Student(...))».'],
+    ['Two ways to count how many objects exist?', 'A class variable plus a class method, or «len()» of the list. Use the simplest.'],
+    ['How do you read an object\'s property inside a list?', '«student_list[0].name»'],
+    ['What risk does «obj.name = \'x\'» from outside the class show?', 'Anyone can overwrite an object\'s data directly. Encapsulation (week 10) addresses it.'],
+    ['In the car analogy, what are the class and the object?', 'The engineering drawings are the class; a built car is the object.'],
+  ],
+  mcq: [
+    ['A class is best described as…', ['A list of objects', 'A blueprint for an object', 'A function that returns a value', 'A type of loop'], 1, 'The line to remember from the lecture.'],
+    ['Which method runs automatically when an object is created?', ['«__str__»', '«__init__»', '«__main__»', '«create()»'], 1, 'You never call __init__ yourself.'],
+    ['What does «self» refer to?', ['The class', 'The object the method is called on', 'The parent class', 'The module'], 1, 'It keeps track of the individual instance.'],
+    ['What does this print?\n~~~\nclass Dog:\n    species = \'mammal\'\n    def __init__(self, name):\n        self.name = name\n\na = Dog(\'Rex\')\nb = Dog(\'Fido\')\nprint(a.species == b.species, a.name == b.name)\n~~~', ['True True', 'True False', 'False True', 'False False'], 1, 'The class attribute is shared; the names differ.'],
+    ['What does this print?\n~~~\nclass Box:\n    def __init__(self, length, width, height):\n        self.length = length\n        self.width = width\n        self.height = height\n    def volume(self):\n        return self.length * self.width * self.height\n\nprint(Box(2, 3, 4).volume())\n~~~', ['9', '24', '234', 'Error'], 1, '2 × 3 × 4.'],
+    ['Which is called when you «print(my_object)»?', ['«__init__»', '«__str__»', '«__print__»', '«display()»'], 1, 'It returns the string to show.'],
+    ['Which decorator marks a method that receives the class as «cls»?', ['«@staticmethod»', '«@classmethod»', '«@property»', '«@init»'], 1, 'Class methods work with the class, not one object.'],
+    ['A helper method that needs neither «self» nor «cls» should be a…', ['Class method', 'Static method', 'Instance method', 'Magic method'], 1, 'Marked with @staticmethod.'],
+    ['Which line correctly imports the class «House» from «Task2.py»?', ['«import House from Task2»', '«from Task2 import House»', '«include Task2.House»', '«from House import Task2»'], 1, 'from file import Class.'],
+    ['What is wrong here?\n~~~\nclass Circle:\n    def __init__(self, radius):\n        radius = radius\n~~~', ['Nothing', 'The radius is not stored on the object: it should be «self.radius = radius»', 'Classes cannot have __init__', 'radius must be a string'], 1, 'Without self the value is lost when __init__ ends.'],
+    ['What is wrong here?\n~~~\nclass Dog:\n    def bark():\n        return \'Woof\'\n\nDog().bark()\n~~~', ['Nothing', 'bark is missing the «self» parameter', 'Dog needs __init__', 'return should be print'], 1, 'Python passes the object as the first argument, so the method must accept it.'],
+    ['Which is an instance attribute?', ['«species = \'mammal\'» at class level', '«self.age = age» inside __init__', '«def speak(self)»', '«class Dog:»'], 1, 'It belongs to one object.'],
+    ['In a list of Student objects, how do you get the name of the first?', ['«student_list.name[0]»', '«student_list[0].name»', '«student_list(0).name»', '«name.student_list[0]»'], 1, 'Index first, then the property.'],
+    ['Procedural programming structures a program like…', ['A blueprint', 'A recipe of steps', 'A dictionary', 'A set of objects'], 1, 'Steps that flow in sequence.'],
+    ['How many arguments do you pass to create «Dog(self, name, age)»?', ['3', '2', '1', '0'], 1, 'self is supplied automatically.'],
+  ],
+  blanks: [
+    'A class is a {{blueprint}} for an object.',
+    'An object is an {{instance}} of a class.',
+    'OOP stands for {{object}}-oriented programming.',
+    'The «{{__init__}}» method sets up a new object\'s attributes.',
+    'The first parameter of an instance method is «{{self}}».',
+    'Attributes shared by every instance are {{class}} attributes.',
+    'The «{{__str__}}» method returns a readable description of an object.',
+    'A class method is marked with the «@{{classmethod}}» decorator and receives «{{cls}}».',
+    'A helper method that uses neither self nor cls is marked «@{{staticmethod}}».',
+    'The keyword «{{pass}}» is a placeholder for code that will be written later.',
+    '«from student {{import}} Student» brings a class in from another file.',
+    'Functions that belong to an object are called {{methods}}.',
+  ],
+  exercises: [
+    {
+      title: 'Circle (Lab 9, task 1)',
+      task: 'Build a «Circle» class that stores a radius, with methods «area» and «circumference» that **return** numbers, and a «__str__» that returns one readable string containing both. Test with radius 4 (area about 50.27, circumference about 25.13).',
+      solution: `~~~
+import math
+
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius * self.radius
+
+    def circumference(self):
+        return 2 * math.pi * self.radius
+
+    def __str__(self):
+        return f'Circle with radius {self.radius}: area {self.area():.2f}, circumference {self.circumference():.2f}'
+
+circle1 = Circle(4)
+print(circle1)
+~~~
+The posted answer has no «__str__» and prints the two values separately, so it doesn't meet the sheet's checklist. Add «__str__» as above.`
+    },
+    {
+      title: 'House objects with a counter (Lab 9, task 2)',
+      task: 'Part A: a «House» class storing address, floors, doors and heating, with «__str__», a class-level counter that goes up once per new house, and a class method that reports the total. Part B: a second file that imports the class, keeps adding houses to a list while the user answers y, then shows the count and prints each house.',
+      solution: `~~~
+# Task2.py
+class House:
+    count = 0
+
+    def __init__(self, address, floors, doors, heating):
+        self.address = address
+        self.floors = floors
+        self.doors = doors
+        self.heating = heating
+        House.count += 1
+
+    @classmethod
+    def get_count(cls):
+        return cls.count
+
+    def __str__(self):
+        return (f'Address: {self.address}\\nNo of floors: {self.floors}\\n'
+                f'No of doors: {self.doors}\\nHeating: {self.heating}')
+~~~
+~~~
+# Task2CreateHouse.py
+from Task2 import House
+
+def main():
+    house_list = []
+    user_choice = 'y'
+    while user_choice == 'y':
+        address = input('Enter the address: ')
+        floors = int(input('Enter the number of floors: '))
+        doors = int(input('Enter the number of doors: '))
+        heating = input('Enter the heating type: ')
+        house_list.append(House(address, floors, doors, heating))
+        user_choice = input("Do you want to add another house? ('y' for yes): ")
+
+    print('No of houses created:', House.get_count())
+    for house in house_list:
+        print(house)
+        print()
+
+main()
+~~~
+The posted answer uses a «printHouse()» method and «len(houseList)» and has no counter or class method, so it is behind the worksheet. Append the **object** («House(...)»), not just its address.`
+    },
+    {
+      title: 'Find a house (Lab 9, task 3)',
+      task: 'After the houses are entered, ask for an address and print every house that matches. Print "House not found" only if there was no match.',
+      solution: `~~~
+def find_house(house_list, search):
+    found = False
+    for house in house_list:
+        if house.address.strip().lower() == search.strip().lower():
+            found = True
+            print('House found!')
+            print(house)
+    if not found:
+        print('House not found!')
+~~~
+Call it after the creation loop: «find_house(house_list, input('Enter the address to search for: '))». The posted answer remembers only one index, so if two houses share an address it shows just the last one; printing inside the loop shows them all. It also needs an exact match on capitals and spaces.`
+    },
+    {
+      title: 'Bank account with overdraft (Lab 9, task 4)',
+      task: 'A «BankAccount» stores holder, account number, opening balance, overdraft limit and current balance (starting at the opening balance), with «__str__», «deposit(amount)», «checkLimit(amount)» (True if a withdrawal would pass the overdraft limit) and «withdraw(amount)». Write a menu program for deposits and withdrawals. Test: opening £100, overdraft £200: withdrawing £250 is allowed (leaves -150), £350 is rejected.',
+      solution: `~~~
+# Task4.py
+class BankAccount:
+    def __init__(self, name, acc_no, open_bal, over_limit):
+        self.name = name
+        self.acc_no = acc_no
+        self.open_bal = open_bal
+        self.over_limit = over_limit        # stored as a negative balance, e.g. -200
+        self.current_bal = open_bal
+
+    def __str__(self):
+        return (f'Customer Name: {self.name}\\nAccount Number: {self.acc_no}\\n'
+                f'Opening Balance: £{self.open_bal:.2f}\\nOverdraft Limit: £{self.over_limit:.2f}\\n'
+                f'Current Balance: £{self.current_bal:.2f}')
+
+    def deposit(self, amount):
+        self.current_bal += amount
+        print(f'The current balance is £{self.current_bal:.2f}')
+
+    def checkLimit(self, amount):
+        return self.current_bal - amount < self.over_limit
+
+    def withdraw(self, amount):
+        if self.checkLimit(amount):
+            print('Overdraft exceeded! This transaction has not gone through.')
+        else:
+            self.current_bal -= amount
+        print(f'The current balance is £{self.current_bal:.2f}')
+~~~
+~~~
+# Task4CreateBankAccount.py
+from Task4 import BankAccount
+
+def main():
+    name = input('Enter customer name: ')
+    acc_no = input('Enter account number: ')
+    open_bal = float(input('Enter opening balance: '))
+    over_limit = -abs(float(input('Enter overdraft limit: ')))
+    account = BankAccount(name, acc_no, open_bal, over_limit)
+    print(account)
+
+    user_choice = 'y'
+    while user_choice == 'y':
+        option = input('Enter 1 to deposit or 2 to withdraw: ')
+        if option == '1':
+            account.deposit(float(input('Enter the amount to deposit: ')))
+        elif option == '2':
+            account.withdraw(float(input('Enter the amount to withdraw: ')))
+        else:
+            print('Invalid choice')
+        user_choice = input("Do another transaction? ('y' for yes): ")
+
+    print(f'Your final balance is £{account.current_bal:.2f}')
+
+main()
+~~~
+Differences from the posted answer: it has no «__str__» (it prints from a method), labels the account number "Account Name", converts amounts with «int()» inside the class (so £10.50 crashes), and «int(input(...))» for the menu crashes on a letter. Converting once with «float()» when reading, and comparing the option as text, avoids all three.`
+    },
+    {
+      title: 'Cat class (lecture)',
+      task: 'Define a «Cat» with name, age and breed. Every cat shares the species "Felis catus". Add «meow()» that prints "Meow! My name is…", a method returning the age in human years, and a method returning information about the cat.',
+      solution: `~~~
+class Cat:
+    species = 'Felis catus'
+
+    def __init__(self, name, age, breed):
+        self.name = name
+        self.age = age
+        self.breed = breed
+
+    def meow(self):
+        print(f'Meow! My name is {self.name}')
+
+    @staticmethod
+    def to_human_years(cat_age):
+        # common rule of thumb: 15 for year one, 9 for year two, then 4 a year
+        if cat_age <= 0:
+            return 0
+        if cat_age == 1:
+            return 15
+        return 24 + (cat_age - 2) * 4
+
+    def human_years(self):
+        return Cat.to_human_years(self.age)
+
+    def __str__(self):
+        return f'{self.name} is a {self.age}-year-old {self.breed} ({Cat.species})'
+
+tom = Cat('Tom', 3, 'Tabby')
+tom.meow()
+print(tom.human_years())
+print(tom)
+~~~
+The species is a **class attribute**; the conversion is a **static method** because it needs no object data. Any sensible conversion rule is fine.`
+    },
+    {
+      title: 'Restaurants from a file (lecture)',
+      task: 'Create a «Restaurant» class with name, location, rating and type, with methods to display the details, update the rating and change the location. Then read «restaurants.txt» (one restaurant per line, e.g. «Deanes, Belfast, 4.5, Fine dining») into a list of objects and print them.',
+      solution: `~~~
+class Restaurant:
+    def __init__(self, name, location, rating, kind):
+        self.name = name
+        self.location = location
+        self.rating = rating
+        self.kind = kind
+
+    def update_rating(self, new_rating):
+        self.rating = new_rating
+
+    def change_location(self, new_location):
+        self.location = new_location
+
+    def __str__(self):
+        return f'{self.name} ({self.kind}) in {self.location}, rated {self.rating}'
+
+def load_restaurants(filename):
+    restaurants = []
+    with open(filename, 'r') as file:
+        for line in file:
+            if line.strip():
+                name, location, rating, kind = line.strip().split(', ')
+                restaurants.append(Restaurant(name, location, float(rating), kind))
+    return restaurants
+
+def main():
+    restaurants = load_restaurants('restaurants.txt')
+    for restaurant in restaurants:
+        print(restaurant)
+
+main()
+~~~
+This answers the lecture's "to think about": read the lines in a loop and store the objects in a **list**. The attribute is called «kind» because «type» is a Python built-in.`
+    },
+    {
+      title: 'Student list: delete and count (lecture)',
+      task: 'With a list of «Student» objects (name, reg_no, course, year): (1) let the user delete a student by entering the correct student number, (2) report how many students do Computing Systems.',
+      solution: `~~~
+class Student:
+    def __init__(self, name, reg_no, course, year):
+        self.name = name
+        self.reg_no = reg_no
+        self.course = course
+        self.year = year
+
+    def __str__(self):
+        return f'{self.name} ({self.reg_no}) - {self.course}, year {self.year}'
+
+def delete_student(student_list, reg_no):
+    for student in student_list:
+        if student.reg_no == reg_no:
+            student_list.remove(student)
+            return True
+    return False
+
+def count_course(student_list, course):
+    count = 0
+    for student in student_list:
+        if student.course == course:
+            count += 1
+    return count
+
+def main():
+    student_list = [Student('Fred Jones', 'B001', 'Computing Systems', 'Two'),
+                    Student('Mary Smith', 'B002', 'Software Engineering', 'One'),
+                    Student('Adam Quinn', 'B003', 'Computing Systems', 'Three')]
+    print(count_course(student_list, 'Computing Systems'), 'students do Computing Systems')
+    if delete_student(student_list, input('Student number to delete: ')):
+        print('Student deleted.')
+    else:
+        print('No student with that number.')
+    for student in student_list:
+        print(student)
+
+main()
+~~~
+Returning straight after «remove()» matters: you should not keep looping over a list you have just changed.`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py13', week: 9, title: 'GitHub Copilot in PyCharm',
+  summary: 'AI in focus: what an IDE assistant can see, student access and setup, inline completion and its shortcuts, Ask, Plan and Agent modes, and responsible use.',
+  notes: `
+## What is different from a browser chatbot
+Copilot is embedded **where code is written, run, tested and reviewed**. A browser chatbot needs you to paste code and describe the context; an IDE assistant can use the **active file and your selection** (other files may need attaching: a visible project does not mean every file is included).
+
+| Mode | What it does |
+|---|---|
+| **Inline** | Suggestions appear at the cursor while you type |
+| **Ask** | Questions that can use the active file and selection |
+| **Plan** | Read-only analysis that produces a proposed approach |
+| **Agent** | A bounded task that can span files and commands |
+
+You stay responsible for the requirement, the code you accept and the tests.
+
+## Getting access (GitHub Education)
+Verified students get free Copilot access. GitHub asks for:
+- **Enrolment** on a current degree or diploma programme
+- A **personal GitHub account**
+- **Evidence**: academic email and/or current student documentation (ID, schedule, transcript, enrolment letter)
+
+Apply at github.com/education/students. Approval is controlled by GitHub.
+
+## Setup: four steps
+1. **Apply**: GitHub Education → start an application
+2. **Install**: PyCharm Settings → Plugins → GitHub Copilot
+3. **Authorise**: sign in to GitHub through the browser flow
+4. **Confirm**: open a Python file and trigger a suggestion
+
+Copilot uses a **GitHub account and Copilot entitlement**, not a JetBrains AI subscription.
+
+## Inline completion
+Grey "ghost text" can complete a token, a line, a function body or a repeated pattern.
+| Key | Action |
+|---|---|
+| **Tab** | Accept the suggestion |
+| **Esc** | Dismiss it |
+| **Alt + ]** / **Alt + [** | Cycle through alternatives |
+| **Alt + \\** | Request a suggestion |
+| **Alt + Enter** | Open additional suggestions |
+On a Mac use Option instead of Alt. **Accept only code you can explain, test and defend.** Rejecting a suggestion is part of using it well.
+
+## Better context, better completions
+Names, docstrings, examples and nearby tests guide the suggestion.
+~~~
+def average_passing_marks(marks):
+    """Return the average of marks >= 40.
+
+    marks contains integers from 0 to 100.
+    Return None when no mark passes.
+    Do not modify marks.
+    """
+~~~
+- State the contract before the implementation
+- Use meaningful names
+- Include boundary behaviour
+- Keep examples and tests nearby
+- Break large tasks into smaller functions
+
+A comment is guidance, not proof: run tests after accepting.
+
+## Choose the least autonomous mode that fits
+**Inline → Ask → Plan → Agent** goes from lower to higher autonomy. More autonomy needs a smaller task boundary, stronger tests and closer review.
+
+### Ask: understand before changing
+Good beginner prompts:
+- Explain this traceback from the final line upward.
+- Trace total and count for [35, 40, 60].
+- Compare append() and extend() with one counterexample.
+- Review this function without rewriting it.
+- Ask me questions that help me find the defect.
+
+Prompt shape: **goal + relevant context + constraints + expected format + evidence required**. Ask for counterexamples, traces and tests, not reassurance.
+
+### Plan: organise the work before edits
+Read-only. It lists files, functions, steps, edge cases and open questions, and changes nothing until you approve. Ideal for breaking down lab tasks. End the prompt with "Do not implement until I approve the plan." A plan is only useful if you can explain and challenge it.
+
+### Agent: bounded multi-step help
+The agent can inspect files, edit code and propose or run commands. You approve, reject, redirect or undo, then review the **diff**, run the tests and compare with the contract. For year 1: use Agent only after the design and acceptance tests are understood. A good first task: "Add tests for an existing function without changing the implementation."
+
+## A safe routine
+**read → predict → accept selectively → run → test → explain**, or in short: **specify → generate → inspect → execute → verify**.
+
+## Pitfalls and what to do
+| Risk | What to do |
+|---|---|
+| Plausible but wrong code | Read every line; test boundaries and invalid inputs |
+| Missing context | Attach only relevant files; restate critical constraints |
+| Over-reliance | Predict first; ask for explanation or hints, not replacement |
+| Privacy and assessment | Never send secrets, personal data or prohibited assessment work |
+| Version / library drift | Check imports, interpreter, dependencies and the Python docs |
+| Context-window drift | Start a new chat for a new task; restate the contract |
+
+Copilot output is a **proposal**. The specification, execution and tests provide the evidence. Before accepting AI-assisted code: can you explain it, test it and justify it?
+`,
+  cards: [
+    ['What can an IDE assistant see that a browser chatbot cannot automatically?', 'The active file and your selection (and files you attach).'],
+    ['Name Copilot\'s four levels of assistance.', 'Inline, Ask, Plan, Agent.'],
+    ['What is inline completion?', 'Ghost-text suggestions at the cursor while you type: a token, line, function body or repeated pattern.'],
+    ['Which key accepts an inline suggestion?', 'Tab.'],
+    ['Which key dismisses an inline suggestion?', 'Esc.'],
+    ['How do you cycle through alternative suggestions?', 'Alt + ] and Alt + [ (Option on a Mac).'],
+    ['What is Ask mode for?', 'Understanding: explain, compare, trace or review code using the active file or selection, without autonomous edits.'],
+    ['What is Plan mode?', 'Read-only analysis that proposes files, steps, edge cases and open questions before any edits are made.'],
+    ['What is Agent mode?', 'Bounded multi-step help that can edit files and run commands, with you reviewing and approving.'],
+    ['Which mode should you choose?', 'The least autonomous mode that fits the task.'],
+    ['What does more autonomy require?', 'A smaller task boundary, stronger tests and closer review.'],
+    ['What does GitHub ask for to verify a student?', 'Current enrolment, a personal GitHub account, and evidence such as an academic email or student documents.'],
+    ['Four setup steps for Copilot in PyCharm?', 'Apply (GitHub Education), install the plugin, authorise with GitHub, confirm with a suggestion.'],
+    ['What improves the quality of completions?', 'Context: meaningful names, docstrings stating the contract, boundary behaviour, examples and nearby tests, smaller functions.'],
+    ['The five parts of a good Ask prompt?', 'Goal, relevant context, constraints, expected format, evidence required.'],
+    ['A suitable first Agent task for a first-year?', 'Add tests for an existing function without changing the implementation.'],
+    ['What should you never send to an AI assistant?', 'Secrets (passwords, API tokens), personal data, confidential code or prohibited assessment work.'],
+    ['What is context-window drift and the fix?', 'In long chats earlier constraints weaken. Start a new chat for a new task and restate the contract.'],
+    ['The five-step loop for AI-assisted code?', 'Specify → generate → inspect → execute → verify.'],
+    ['Copilot output is a…', 'Proposal. The specification, execution and tests provide the evidence.'],
+  ],
+  mcq: [
+    ['Which mode is best for "Explain this traceback"?', ['Inline', 'Ask', 'Plan', 'Agent'], 1, 'Ask is for understanding.'],
+    ['Which mode is best for "Design the files and steps first"?', ['Inline', 'Ask', 'Plan', 'Agent'], 2, 'Plan produces a read-only proposal.'],
+    ['Which mode completes the line you are typing?', ['Inline', 'Ask', 'Plan', 'Agent'], 0, 'Ghost text at the cursor.'],
+    ['Which mode can edit several files and run commands?', ['Inline', 'Ask', 'Plan', 'Agent'], 3, 'The highest autonomy, so the closest review.'],
+    ['Which key accepts a suggestion?', ['Esc', 'Tab', 'Enter', 'Alt + \\'], 1, 'Esc dismisses it.'],
+    ['Plan mode…', ['Edits files immediately', 'Is read-only until you approve', 'Runs your tests', 'Only works in a browser'], 1, 'It analyses and proposes.'],
+    ['A suggestion looks convincing and runs. What should you still do?', ['Accept it and move on', 'Test boundaries such as 39, 40 and 41 and check the requirement', 'Delete your tests', 'Ask for a longer version'], 1, 'Plausible is not the same as correct.'],
+    ['Which should you never paste into an AI assistant?', ['A function name', 'An API token or password', 'A traceback', 'A docstring'], 1, 'Never send secrets or personal data.'],
+    ['What does Copilot in PyCharm need?', ['A JetBrains AI subscription', 'A GitHub account with Copilot entitlement', 'A paid Python licence', 'Nothing'], 1, 'Plus the plugin and authorisation.'],
+    ['Which prompt is strongest?', ['"Fix my code"', '"Make it better"', '"Goal: average of marks >= 40. For [35, 40] I expect 40.0 but get 37.5. Explain why without rewriting it."', '"Write the whole lab"'], 2, 'Goal, context, failing input, constraint.'],
+    ['Long chat, and the assistant forgets an earlier rule. This is…', ['A syntax error', 'Context-window drift', 'A merge conflict', 'Name mangling'], 1, 'Start a new chat and restate the contract.'],
+    ['Which is the safest first use of Agent mode?', ['Generate a whole project', 'Add tests for an existing function', 'Rewrite all your files', 'Approve every command automatically'], 1, 'A bounded task that is easy to review.'],
+  ],
+  blanks: [
+    'Inline suggestions appear as {{ghost}} text at the cursor.',
+    'Press {{Tab}} to accept a suggestion and {{Esc}} to dismiss it.',
+    '{{Ask}} mode is for explaining, comparing and reviewing code.',
+    '{{Plan}} mode is read-only and proposes an approach before edits.',
+    '{{Agent}} mode can edit files and run commands under review.',
+    'Choose the {{least}} autonomous mode that fits the task.',
+    'Accept only code you can explain, {{test}} and defend.',
+    'Copilot output is a {{proposal}}, not proof.',
+    'Specify → generate → inspect → execute → {{verify}}.',
+    'Never send secrets, {{personal}} data or prohibited assessment work.',
+  ],
+  exercises: [
+    {
+      title: 'Pick the mode',
+      task: 'Which Copilot mode fits each task, and why? (a) You get an unfamiliar exception. (b) You are starting a file-processing lab and don\'t know how to split it up. (c) You are typing the body of a small loop. (d) Your design is approved and you want test files added across the project.',
+      solution: `(a) **Ask**: you want understanding. Select the code and ask it to explain the traceback from the last line upward.
+(b) **Plan**: read-only; it lists files, functions, edge cases and tests before any code is written. Approve only steps you understand.
+(c) **Inline**: local completion. Read the ghost text, then Tab or Esc.
+(d) **Agent**: a bounded multi-file task. Review the diff and run the tests afterwards.
+
+Rule: the least autonomous mode that does the job.`
+    },
+    {
+      title: 'Improve the prompt',
+      task: 'Rewrite the prompt "Fix my code" for this situation: «average_passing_marks([35, 40, 60])» should return 50.0 but returns 45.0, and you want to find the bug yourself.',
+      solution: `**Goal**: «average_passing_marks(marks)» should return the average of the marks that are 40 or more.
+**Context**: (select the function) For «[35, 40, 60]» I expect «50.0» but get «45.0».
+**Constraints**: Do not rewrite the function or give me the corrected code.
+**Format**: Trace «total» and «count» for each mark in a table.
+**Evidence**: Then ask me two questions that help me find the defect, and suggest three test inputs including the boundaries 39, 40 and 41.
+
+(45.0 is the average of all three marks, so the likely bug is dividing by «len(marks)» or adding every mark instead of only the passes.)`
+    },
+    {
+      title: 'Write the contract first',
+      task: 'Write a function header and docstring for «count_passes(marks)» that would steer a good completion, then write the body yourself and list the tests you would run.',
+      solution: `~~~
+def count_passes(marks):
+    """Return how many marks are 40 or more.
+
+    marks is a list of integers from 0 to 100.
+    Return 0 for an empty list.
+    Do not modify marks.
+    """
+    count = 0
+    for mark in marks:
+        if mark >= 40:
+            count += 1
+    return count
+
+print(count_passes([39, 40, 41]))   # 2
+print(count_passes([]))             # 0
+print(count_passes([100]))          # 1
+~~~
+Tests: the boundary values 39, 40 and 41, an empty list, a single mark, and all fails. A suggestion that writes «mark > 40» would look right and fail the boundary test.`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py14', week: 10, title: 'Encapsulation and inheritance',
+  summary: 'Static methods, visibility and encapsulation, Python\'s underscore conventions and name mangling, magic (dunder) methods, parent and child classes, overriding and super().',
+  notes: `
+## Recap: classes and objects
+A **class** is a blueprint defining the attributes and behaviours of a type of object. An **object** is an instance with its own state. Create a class with «class Name:»; create an object by calling the class like a function.
+~~~
+class Person:
+    species = 'Homo sapiens'                 # class attribute
+
+    def __init__(self, name, age):
+        self.name = name                     # instance attributes
+        self.age = age
+
+    def __str__(self):
+        return f'{self.name}, aged {self.age}'
+
+    def greetings(self):
+        return f'Hello, I am {self.name} and I am {self.age} years old'
+
+    @staticmethod
+    def is_adult(age):
+        return age >= 18
+
+person1 = Person('Sam', 20)
+print(person1)
+print(person1.greetings())
+print(Person.is_adult(25))                   # True, no object needed
+~~~
+
+## Static methods
+Methods that **do not depend on the state of an instance or the class**. They can be called without creating an object, have no access to instance or class attributes, and are marked «@staticmethod». Think **helper / utility** methods.
+
+## Part A: visibility and encapsulation
+### The traditional way (Java, C#)
+Variables are «private», methods are «public», and "getter" and "setter" methods control access. Java has four access modifiers (C# has six):
+| Modifier | Accessible from |
+|---|---|
+| **public** | Anywhere |
+| **private** | Only inside the class |
+| **default** (no modifier) | Any class in the same package |
+| **protected** | The class and its subclasses, not unrelated classes |
+
+### Why hide code?
+Only make code visible where you want it visible:
+- limits reliance on, or **accidental changes** to, an object's internal state
+- **maintenance**: you can redesign the inside without breaking code that uses the class
+
+### Encapsulation
+One of the major tenets of OOP. It means two things:
+1. **Bundling** data together with the methods that operate on it into a single unit (the class)
+2. **Restricting direct access** to some of an object's components
+
+### Python is different
+**Python has no visibility restrictions.** Nothing truly prevents access to any attribute or method. Instead it uses **naming conventions**:
+| Name | Meaning | What happens |
+|---|---|---|
+| «name» | **Public** (the default) | Accessible from anywhere |
+| «_name» | **Non-public / protected by convention** | Still accessible; it signals "internal use, don't rely on this" |
+| «__name» | **"Private"** | **Name-mangled**: «obj.__name» from outside raises AttributeError |
+| «__name__» | **Magic (dunder)** method or attribute | Special Python behaviour, e.g. «__init__», «__str__» |
+
+~~~
+class Account:
+    def __init__(self, owner, balance, pin):
+        self.owner = owner           # public
+        self._balance = balance      # non-public by convention
+        self.__pin = pin             # "private": name-mangled
+
+acc = Account('Sam', 100, 1234)
+print(acc.owner)                     # Sam
+print(acc._balance)                  # 100  (works, but you shouldn't)
+print(acc.__pin)                     # AttributeError
+~~~
+
+### Name mangling
+Python renames every «__member» to «_ClassName__member». So the "private" value can still be reached as «acc._Account__pin», but **don't**. The official docs: mangling is "designed mostly to avoid accidents".
+
+### Magic (dunder) methods
+Start **and** end with double underscores («__init__», «__str__»). They let objects work with built-in functions and operators (initialisation, representation, operator overloading). They are **not private**, and you don't call them directly: Python invokes them (hence "magic"). Dunder = **d**ouble **under**score.
+
+### Worked example: Student with non-public grades
+~~~
+class Student:
+    def __init__(self, name: str):
+        self.name = name
+        self._grades = []                    # internal list
+
+    def add_grade(self, grade: int) -> None:
+        self._grades.append(grade)
+
+    def get_average(self) -> float:
+        if not self._grades:
+            return 0.0
+        return sum(self._grades) / len(self._grades)
+
+    def get_grades(self) -> list:
+        return self._grades.copy()           # hand out a copy, not the real list
+
+student = Student('Ava')
+student.add_grade(85)
+student.add_grade(90)
+student.add_grade(78)
+print(f'{student.get_average():.2f}')        # 84.33
+print(student.get_grades())                  # indirect access (preferred)
+print(student._grades)                       # direct access: works, but breaks the convention
+~~~
+The «name: str» and «-> float» parts are **type hints**: useful documentation and for testing; Python does not enforce them. With «self.__grades» (two underscores), «student.__grades» would raise AttributeError.
+
+### In the end
+Python style does **not** make everything private. The onus is on the programmer to be responsible. Other OOP languages do the opposite, yet still expose private data through getters and setters.
+
+## Part B: inheritance
+**Inheritance** is the process by which one class takes on the attributes and methods of another.
+- The new class is the **child** or **subclass**; the class it derives from is the **parent** or **superclass**.
+- A child inherits **everything** from the parent, and can **extend** it (add more) or **override** it (replace behaviour).
+- Every class implicitly inherits from «object», so «class Dog:» and «class Dog(object):» are equivalent.
+
+~~~
+class ChildClassName(ParentClassName):
+    pass
+~~~
+
+### Dogs
+~~~
+class Dog:
+    species = 'mammal'
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def role(self):
+        return 'companion'
+
+class PetDog(Dog):
+    def __init__(self, name, age, owner):
+        super().__init__(name, age)          # let the parent set name and age
+        self.owner = owner                   # property unique to PetDog
+
+class GuideDog(Dog):
+    def __init__(self, name, age, handler):
+        super().__init__(name, age)
+        self.handler = handler
+
+    def role(self):                          # overrides Dog.role
+        return 'guides its handler'
+
+pet = PetDog('Fido', 3, 'Sam')
+guide = GuideDog('Rex', 5, 'Alex')
+print(pet.role())                            # companion (inherited)
+print(guide.role())                          # guides its handler (overridden)
+print(guide.species)                         # mammal (inherited class attribute)
+~~~
+
+### super()
+«super()» lets a subclass call methods of its parent, most often «super().__init__(...)», or a method the subclass has overridden. Benefits:
+- **Code reusability**: no need to rewrite the parent's logic
+- **Code coherence**: the core behaviour is preserved, important in large code bases and teams
+- **Extensibility and customisation**: build on the parent's behaviour
+- **Future proofing**: if the parent method changes, the change flows to the child
+
+### Worked example: Building → House → School
+~~~
+class Building:
+    def __init__(self, stories, address):
+        self.stories = stories
+        self.address = address
+
+    def __str__(self):
+        return f'Address: {self.address}\\nStories: {self.stories}'
+
+class House(Building):
+    def __init__(self, stories, address, bedrooms, garden):
+        super().__init__(stories, address)
+        self.bedrooms = bedrooms
+        self.garden = garden
+
+    def __str__(self):
+        return f'House Details\\n{super().__str__()}\\nBedrooms: {self.bedrooms}\\nGarden: {self.garden}'
+
+class School(Building):
+    def __init__(self, stories, address, pupils, school_type):
+        super().__init__(stories, address)
+        self.pupils = pupils
+        self.school_type = school_type
+
+    def __str__(self):
+        return f'School Details\\n{super().__str__()}\\nPupils: {self.pupils}\\nType: {self.school_type}'
+
+print(House(2, '1 Main Street', 3, True))
+print(School(3, '5 College Road', 850, 'Secondary'))
+~~~
+
+### Recap
+- Create a subclass with «class SubClass(BaseClass):»
+- Reach the parent with «super().method()»
+- A subclass can add or override attributes and methods
+- **Multiple inheritance** is possible in Python: a class can inherit from more than one base class
+`,
+  cards: [
+    ['What is encapsulation?', 'Bundling data with the methods that operate on it into one unit, and restricting direct access to some of an object\'s components.'],
+    ['What is visibility?', 'How accessible an object\'s attributes and methods are from other objects or classes.'],
+    ['Two reasons to hide code?', 'It limits accidental changes to (or reliance on) internal state, and makes maintenance easier: you can redesign without breaking users of the class.'],
+    ['Java\'s four access modifiers?', 'public, private, default, protected.'],
+    ['What does private mean in Java?', 'Only accessible from inside the class.'],
+    ['What does protected mean in Java?', 'Accessible by the class and its subclasses, but not by unrelated classes.'],
+    ['Does Python enforce visibility?', 'No. All attributes and methods are accessible; Python relies on naming conventions.'],
+    ['What does a single leading underscore («_name») mean?', 'Non-public by convention: intended for internal use. Python still allows access.'],
+    ['What does a double leading underscore («__name») do?', 'Makes it "private" by name mangling; accessing «obj.__name» from outside raises AttributeError.'],
+    ['What is name mangling?', 'Python renames «__member» to «_ClassName__member», mostly to avoid accidents.'],
+    ['Can a name-mangled attribute still be reached?', 'Yes, as «obj._ClassName__name», but you should not.'],
+    ['What is a magic (dunder) method?', 'A special method starting and ending with double underscores, e.g. «__init__», «__str__», that Python calls for built-in behaviour.'],
+    ['Are magic methods private?', 'No. They are reserved for special behaviour and are invoked by Python, not called directly.'],
+    ['What is a static method?', 'A helper marked «@staticmethod» that does not depend on instance or class state and can be called without an object.'],
+    ['What are type hints?', 'Annotations such as «name: str» and «-> float». They document expected types; Python does not enforce them.'],
+    ['What is inheritance?', 'One class taking on the attributes and methods of another.'],
+    ['Names for the two classes in inheritance?', 'Parent / superclass / base class, and child / subclass.'],
+    ['Syntax to create a subclass?', '«class Child(Parent):»'],
+    ['What is overriding?', 'A child class defining a method with the same name as the parent\'s, so its own version is used.'],
+    ['What does «super()» do?', 'Gives a subclass access to its parent\'s methods, e.g. «super().__init__(name, age)».'],
+    ['Four benefits of «super()»?', 'Code reusability, code coherence, extensibility and customisation, future proofing.'],
+    ['What does every Python class inherit from?', '«object», implicitly.'],
+    ['What is multiple inheritance?', 'A class inheriting from more than one base class. Python allows it.'],
+    ['What goes wrong if a subclass forgets «super().__init__(...)»?', 'The inherited attributes are never set up (and any parent counter is not updated).'],
+    ['How do getters and setters relate to private data?', 'In Java or C# they are public methods that read and change private variables in a controlled way.'],
+  ],
+  mcq: [
+    ['In Python, «self._balance» is…', ['Truly private', 'Non-public by convention but still accessible', 'A magic attribute', 'A class method'], 1, 'One underscore is a signal to programmers, not a lock.'],
+    ['What happens?\n~~~\nclass Account:\n    def __init__(self):\n        self.__pin = 1234\n\nacc = Account()\nprint(acc.__pin)\n~~~', ['Prints 1234', 'AttributeError', 'Prints None', 'SyntaxError'], 1, 'The name is mangled to _Account__pin.'],
+    ['What does this print?\n~~~\nclass Account:\n    def __init__(self):\n        self.__pin = 1234\n\nacc = Account()\nprint(acc._Account__pin)\n~~~', ['1234', 'AttributeError', 'None', '_Account__pin'], 0, 'Mangling avoids accidents; it is not absolute privacy.'],
+    ['«__str__» is a…', ['Private method', 'Magic (dunder) method', 'Static method', 'Protected attribute'], 1, 'Double underscores at both ends.'],
+    ['Which Java modifier allows access only inside the class?', ['public', 'private', 'protected', 'default'], 1, 'private.'],
+    ['Encapsulation means…', ['Copying a class', 'Bundling data with its methods and restricting direct access', 'Running code faster', 'Inheriting from two classes'], 1, 'Both halves of the definition.'],
+    ['What does this print?\n~~~\nclass Dog:\n    def role(self):\n        return \'companion\'\n\nclass GuideDog(Dog):\n    def role(self):\n        return \'guides its handler\'\n\nprint(Dog().role(), \'/\', GuideDog().role())\n~~~', ['companion / companion', 'companion / guides its handler', 'guides its handler / guides its handler', 'Error'], 1, 'The subclass overrides role().'],
+    ['What does this print?\n~~~\nclass Vehicle:\n    def __init__(self, brand):\n        self.brand = brand\n    def move(self):\n        return \'The vehicle moves.\'\n\nclass Boat(Vehicle):\n    pass\n\nb = Boat(\'Yamaha\')\nprint(b.brand, b.move())\n~~~', ['Error: Boat has no __init__', 'Yamaha The vehicle moves.', 'Yamaha None', 'None The vehicle moves.'], 1, 'Boat inherits __init__ and move() from Vehicle.'],
+    ['Which line makes «House» a child of «Building»?', ['«class House inherits Building:»', '«class House(Building):»', '«class Building(House):»', '«class House: Building»'], 1, 'The parent goes in the brackets.'],
+    ['Inside «House.__init__», how do you run the parent\'s initialiser?', ['«Building()»', '«super().__init__(stories, address)»', '«self.__init__()»', '«parent.init()»'], 1, 'super() reaches the parent class.'],
+    ['Which is NOT a benefit of «super()» listed in the lecture?', ['Code reusability', 'Future proofing', 'Making attributes private', 'Extensibility'], 2, 'super() is about reusing parent behaviour.'],
+    ['A static method…', ['Needs self', 'Needs cls', 'Can be called without creating an object', 'Runs when an object is created'], 2, 'e.g. Person.is_adult(25).'],
+    ['What does this print?\n~~~\nclass Building:\n    def __str__(self):\n        return \'Building\'\n\nclass House(Building):\n    def __str__(self):\n        return \'House > \' + super().__str__()\n\nprint(House())\n~~~', ['House', 'Building', 'House > Building', 'Error'], 2, 'The child extends the parent\'s text.'],
+    ['In the Shape practical, why call «super().__init__(length)» in Square?', ['To delete the Shape', 'To set the inherited fields and count the new Shape', 'To make Square private', 'It is optional and does nothing'], 1, 'Forgetting it leaves _length unset and the Shape count wrong.'],
+    ['Python\'s typical style is to…', ['Make everything private', 'Not emphasise privacy; trust the programmer and use conventions', 'Ban underscores', 'Require getters and setters'], 1, 'The onus is on the programmer.'],
+  ],
+  blanks: [
+    'Bundling data and the methods that work on it into one unit is called {{encapsulation}}.',
+    'A single leading {{underscore}} marks an attribute as non-public by convention.',
+    'Python changes «__pin» in class Account to «{{_Account__pin}}»; this is called name {{mangling}}.',
+    'Methods like «__init__» and «__str__» are called magic or {{dunder}} methods.',
+    'A helper method that needs no object is marked «@{{staticmethod}}».',
+    'A class that inherits from another is a child or {{subclass|sub class|sub-class}}.',
+    'The class being inherited from is the parent or {{superclass|super class|super-class|base class}}.',
+    '«class House({{Building}}):» makes House inherit from Building.',
+    'A child class replacing a parent\'s method with its own version is called {{overriding}}.',
+    '«{{super}}().__init__(name, age)» calls the parent\'s initialiser.',
+    'Accessing a "private" «__name» attribute from outside raises an {{AttributeError}}.',
+    'Java\'s four access modifiers are public, {{private}}, default and {{protected}}.',
+  ],
+  exercises: [
+    {
+      title: 'Vehicle and Boat (lecture)',
+      task: 'Define a superclass «Vehicle» with a «brand» set in «__init__» and a «move()» method returning "The vehicle moves." Define a subclass «Boat» that overrides «move()» to return "The boat sails on water." Create one of each and print the results.',
+      solution: `~~~
+class Vehicle:
+    def __init__(self, brand):
+        self.brand = brand
+
+    def move(self):
+        return 'The vehicle moves.'
+
+class Boat(Vehicle):
+    def move(self):
+        return 'The boat sails on water.'
+
+vehicle = Vehicle('Ford')
+boat = Boat('Yamaha')
+print(vehicle.brand, '-', vehicle.move())
+print(boat.brand, '-', boat.move())
+~~~
+«Boat» has no «__init__» of its own, so it inherits Vehicle's and still gets a brand.`
+    },
+    {
+      title: 'Student with non-public grades (lecture)',
+      task: 'Create a «Student» class with a non-public «_grades» list, «add_grade(grade)», «get_average()», and a way to show the grades to the user. Add 85, 90 and 78, display the average, and access the grades directly and indirectly. What changes if you use «__grades»?',
+      solution: `~~~
+class Student:
+    def __init__(self, name: str):
+        self.name = name
+        self._grades = []
+
+    def add_grade(self, grade: int) -> None:
+        self._grades.append(grade)
+
+    def get_average(self) -> float:
+        if not self._grades:
+            return 0.0
+        return sum(self._grades) / len(self._grades)
+
+    def get_grades(self) -> list:
+        return self._grades.copy()
+
+student = Student('Ava')
+for grade in (85, 90, 78):
+    student.add_grade(grade)
+
+print(f'Average: {student.get_average():.2f}')
+print('Indirect:', student.get_grades())
+print('Direct:', student._grades)
+~~~
+The "other method" is «get_grades()»: the class decides how its data is shown, and returning a copy stops outside code changing the real list. With «self.__grades», «student.__grades» raises **AttributeError** (the real name becomes «_Student__grades»), while the methods inside the class carry on working.`
+    },
+    {
+      title: 'Shape superclass and Square (Lab 10, step 1)',
+      task: 'Write «Shape» storing «_length», «_area» and «_boundary», with a name-mangled class counter «__count», placeholder «calculate_area()» and «calculate_boundary()», a class method «get_count()» and «__str__». Then write «Square(Shape)» with its own counter, overriding the two calculations, «get_count()» and «__str__». For length 4 expect area 16 and boundary 16, with both counts 1.',
+      solution: `~~~
+class Shape:
+    __count = 0
+
+    def __init__(self, length):
+        self._length = length
+        self._area = 0
+        self._boundary = 0
+        Shape.__count += 1
+
+    def calculate_area(self):
+        pass
+
+    def calculate_boundary(self):
+        pass
+
+    @classmethod
+    def get_count(cls):
+        return Shape.__count
+
+    def __str__(self):
+        return f'Area: {self._area:.2f}\\nBoundary: {self._boundary:.2f}'
+
+
+class Square(Shape):
+    __count_square = 0
+
+    def __init__(self, length):
+        super().__init__(length)          # sets the fields and counts a Shape
+        self.calculate_area()
+        self.calculate_boundary()
+        Square.__count_square += 1
+
+    def calculate_area(self):
+        self._area = self._length ** 2
+
+    def calculate_boundary(self):
+        self._boundary = 4 * self._length
+
+    @classmethod
+    def get_count(cls):
+        return Square.__count_square
+
+    def __str__(self):
+        return 'Square Details\\n' + super().__str__()
+
+
+square1 = Square(4)
+print(square1)
+print('Shapes:', Shape.get_count(), 'Squares:', Square.get_count())
+~~~
+Each class needs its **own** counter: «__count» in Shape is mangled to «_Shape__count», so Square cannot see it directly and uses «Shape.get_count()» instead.`
+    },
+    {
+      title: 'Triangle and Circle (Lab 10, step 2)',
+      task: 'Add «Triangle» (right-angled, both short sides equal to length) and «Circle» (length is the radius) as subclasses of «Shape», each with its own counter. For 4: triangle area 8, boundary about 13.66; circle area about 50.27, boundary about 25.13.',
+      solution: `~~~
+import math
+
+class Shape:
+    __count = 0
+
+    def __init__(self, length):
+        self._length = length
+        self._area = 0
+        self._boundary = 0
+        Shape.__count += 1
+
+    @classmethod
+    def get_count(cls):
+        return Shape.__count
+
+    def __str__(self):
+        return f'Area: {self._area:.2f}\\nBoundary: {self._boundary:.2f}'
+
+
+class Triangle(Shape):
+    __count_triangle = 0
+
+    def __init__(self, length):
+        super().__init__(length)
+        self.calculate_area()
+        self.calculate_boundary()
+        Triangle.__count_triangle += 1
+
+    def calculate_area(self):
+        self._area = 0.5 * self._length * self._length
+
+    def calculate_boundary(self):
+        hypotenuse = math.sqrt(self._length ** 2 + self._length ** 2)
+        self._boundary = 2 * self._length + hypotenuse
+
+    @classmethod
+    def get_count(cls):
+        return Triangle.__count_triangle
+
+    def __str__(self):
+        return 'Triangle Details\\n' + super().__str__()
+
+
+class Circle(Shape):
+    __count_circle = 0
+
+    def __init__(self, length):
+        super().__init__(length)
+        self.calculate_area()
+        self.calculate_boundary()
+        Circle.__count_circle += 1
+
+    def calculate_area(self):
+        self._area = math.pi * self._length ** 2
+
+    def calculate_boundary(self):
+        self._boundary = 2 * math.pi * self._length
+
+    @classmethod
+    def get_count(cls):
+        return Circle.__count_circle
+
+    def __str__(self):
+        return 'Circle Details\\n' + super().__str__()
+
+
+print(Triangle(4))
+print(Circle(4))
+print('Shapes:', Shape.get_count())
+~~~
+(Shape is repeated here so the listing runs on its own; in the lab all four classes live in «Shapes.py».)`
+    },
+    {
+      title: 'Shape menu program (Lab 10, steps 3 and 4)',
+      task: 'In a separate file, import the classes from «Shapes.py». Loop: show a menu (1 Square, 2 Triangle, 3 Circle), read a dimension, create the matching object and print it. Handle invalid menu choices. When the user stops, print the total number of shapes and the three subclass counts.',
+      solution: `~~~
+from Shapes import Shape, Square, Triangle, Circle
+
+def read_dimension():
+    while True:
+        try:
+            dimension = float(input('Enter dimension: '))
+        except ValueError:
+            print('Please enter a number.')
+            continue
+        if dimension > 0:
+            return dimension
+        print('The dimension must be more than zero.')
+
+def main():
+    choice = 'y'
+    while choice == 'y':
+        print('Enter 1 for Square, 2 for Triangle, 3 for Circle:')
+        user_choice = input('Enter choice: ')
+        if user_choice not in ('1', '2', '3'):
+            print('Invalid choice: please enter 1, 2 or 3.')
+            continue
+        dimension = read_dimension()
+        if user_choice == '1':
+            shape = Square(dimension)
+        elif user_choice == '2':
+            shape = Triangle(dimension)
+        else:
+            shape = Circle(dimension)
+        print(shape)
+        print()
+        choice = input("Do you want to go again? ('y' for yes): ")
+
+    print('The number of shapes created:', Shape.get_count())
+    print('The number of squares created:', Square.get_count())
+    print('The number of triangles created:', Triangle.get_count())
+    print('The number of circles created:', Circle.get_count())
+
+main()
+~~~
+The posted «createShapes.py» treats **any** choice other than 1 or 2 as a Circle, which the worksheet tells you not to do, and «int(input(...))» crashes on a letter. Check: the total should equal the sum of the three subclass counts.`
+    },
+    {
+      title: 'School subclass (lecture)',
+      task: 'Given «Building» with «stories», «address» and a «__str__», write a «School» subclass with two properties of its own and a «__str__» that overrides Building\'s. Use «super()» in «__init__».',
+      solution: `~~~
+class Building:
+    def __init__(self, stories, address):
+        self.stories = stories
+        self.address = address
+
+    def __str__(self):
+        return f'Address: {self.address}\\nStories: {self.stories}'
+
+class School(Building):
+    def __init__(self, stories, address, pupils, school_type):
+        super().__init__(stories, address)
+        self.pupils = pupils
+        self.school_type = school_type
+
+    def __str__(self):
+        return (f'School Details\\n{super().__str__()}\\n'
+                f'Pupils: {self.pupils}\\nType: {self.school_type}')
+
+school1 = School(3, '5 College Road', 850, 'Secondary')
+print(school1)
+~~~
+Calling «super().__str__()» reuses the parent's formatting instead of repeating it (DRY).`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py15', week: 11, title: 'Working with strings',
+  summary: 'Strings as immutable sequences: creating, f-strings, indexing, slicing, concatenation and join, testing, transforming and searching methods, validation, and tokenising with split() and join().',
+  notes: `
+## Strings are sequences of characters
+Text is structured data, not just output.
+~~~
+message = 'Hello, Belfast!'
+len(message)       # 15
+message[0]         # 'H'
+message[-1]        # '!'
+message[0:5]       # 'Hello'
+message[0] = 'B'   # TypeError: strings are immutable
+~~~
+A string is **ordered and indexed**, **iterable** character by character, **immutable** after creation, and supports **slicing** and **membership** («in»).
+
+## Creating strings
+~~~
+single = 'Hello'
+double = "It's valid"              # single and double quotes are equivalent
+multiline = '''Line 1
+Line 2'''                          # triple quotes can span lines
+escaped = 'A tab:\\tthen text'      # escape sequences: \\n newline, \\t tab
+raw = r'C:\\Users\\Student'          # raw string: backslashes left alone
+number_text = str(42)              # convert another type to text
+~~~
+
+## f-strings
+Expressions inside «{ }» are evaluated at run time; a format specification controls presentation.
+~~~
+name = 'Ava'
+score = 72.456
+message = f'{name} scored {score:.1f}%'            # 'Ava scored 72.5%'
+summary = f'Next score target: {score + 5:.1f}'    # 'Next score target: 77.5'
+~~~
+
+## Indexing
+| Character | P | y | t | h | o | n |
+|---|---|---|---|---|---|---|
+| Positive | 0 | 1 | 2 | 3 | 4 | 5 |
+| Negative | -6 | -5 | -4 | -3 | -2 | -1 |
+Valid positions run from 0 to «len(text) - 1». «language[6]» is an **IndexError**: the length is 6 but the last index is 5.
+
+## Traversal
+~~~
+for character in text:                 # value loop: just process each character
+    print(character)
+
+for index in range(len(text)):         # index loop: when position matters
+    print(index, text[index])
+~~~
+
+## Slicing
+Same half-open rule as «range» and lists: start included, stop excluded, step controls traversal.
+~~~
+text = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+text[:5]       # 'ABCDE'
+text[11:]      # 'LMNOPQRSTUVWXYZ'
+text[::2]      # 'ACEGIKMOQSUWY'
+text[-3:]      # 'XYZ'
+text[::-1]     # reversed copy
+~~~
+Indexing outside a string raises IndexError; **slicing outside it clips** to what exists.
+
+## Immutability
+~~~
+name = 'Carmen'
+name[0] = 'K'                  # TypeError: 'str' object does not support item assignment
+updated = 'K' + name[1:]       # 'Karmen'  (build a NEW string)
+name += ' Brown'               # also creates a new string and rebinds the name
+~~~
+
+## Concatenation, repetition and join
+~~~
+full_name = first + ' ' + last
+separator = '-' * 20
+words = ['Hello', 'there', 'friend']
+sentence = ' '.join(words)     # 'Hello there friend'
+~~~
+- «+» combines into a new string, «*» repeats, «+=» rebinds the variable to a new result.
+- When combining **many** pieces (e.g. in a loop), collect them in a list and «join» once.
+
+### Worked example: login name
+First three characters of the first name + first three of the last name + last three of the ID.
+~~~
+def get_login_name(first, last, idnumber):
+    set1 = first[0:3]
+    set2 = last[0:3]
+    set3 = idnumber[-3:]
+    return set1 + set2 + set3
+
+print(get_login_name('Amanda', 'Spencer', 'ENG6721'))    # AmaSpe721
+~~~
+Slicing handles short names without crashing («'Li'[0:3]» is «'Li'»).
+
+## String methods
+**String methods never change the original string.** They return a new value.
+~~~
+original = '  Python  '
+cleaned = original.strip()     # 'Python'
+upper = cleaned.upper()        # 'PYTHON'
+print(original)                # unchanged
+~~~
+Four families:
+1. **Boolean** methods answer a question
+2. **Transforming** methods return a new string
+3. **Search** methods return a position or a Boolean
+4. «split» returns a list; «join» returns a string
+
+### Testing (Boolean) methods
+| Method | True when… | «'1200'» |
+|---|---|---|
+| «isdigit()» | all characters are digits | True |
+| «isalpha()» | all are letters | False |
+| «isalnum()» | all are letters or digits | True |
+| «isspace()» | all are whitespace | False |
+| «islower()» | all cased characters are lower case | False |
+| «isupper()» | all cased characters are upper case | False |
+«islower()» and «isupper()» need at least one cased character; digits alone are neither.
+
+### Case conversion
+| Method | Effect |
+|---|---|
+| «lower()», «upper()» | all lower / upper case |
+| «title()» | first letter of each word capitalised (mechanical: «mcdonald» becomes «Mcdonald») |
+| «capitalize()» | first character upper, the rest lower |
+| «casefold()» | stronger lower-casing designed for caseless comparison |
+~~~
+answer = input('Continue? ').strip()
+if answer.casefold() == 'yes':         # YES, Yes and yes all match
+    print('Continuing')
+~~~
+Normalise **both** sides before comparing.
+
+### Searching
+~~~
+filename = 'report.csv'
+'.csv' in filename                # True
+filename.endswith('.csv')         # True
+filename.startswith('report')     # True
+filename.find('port')             # 2
+filename.find('data')             # -1   (not found)
+filename.index('data')            # ValueError
+~~~
+Use «in» for existence; use «find» when you need the position.
+
+### Transforming
+~~~
+raw = '  report.csv  '
+clean = raw.strip()                              # 'report.csv'
+renamed = clean.replace('report', 'summary')     # 'summary.csv'
+base = clean.removesuffix('.csv')                # 'report'
+~~~
+- «strip()» removes characters only from the **ends** («lstrip», «rstrip» for one end).
+- «replace(old, new)» replaces **every** matching substring.
+- «removeprefix» / «removesuffix» remove an exact start or end.
+- Trap: «strip('.csv')» does **not** remove the suffix «.csv»; it strips any of the characters «.», «c», «s», «v» from both ends.
+
+### Worked example: identity formatting
+~~~
+def identity_details(first, last):
+    first = first.strip()
+    last = last.strip()
+    if not first or not last:
+        raise ValueError('Both names are required')
+    initials = f'{first[0].upper()}.{last[0].upper()}.'
+    address_name = f'{first.title()} {last.upper()}'
+    username = f'{first[0]}{last}'.casefold()
+    return initials, address_name, username
+
+print(identity_details('  Mark ', 'Donnelly'))
+# ('M.D.', 'Mark DONNELLY', 'mdonnelly')
+~~~
+
+## Validation
+Turn requirements into explicit, testable **Boolean evidence**. Password rule: at least 7 characters, at least one upper-case letter, one lower-case letter and one digit.
+~~~
+def valid_password(password):
+    if len(password) < 7:
+        return False                    # early return for the length failure
+    has_upper = False
+    has_lower = False
+    has_digit = False
+    for char in password:
+        has_upper = has_upper or char.isupper()
+        has_lower = has_lower or char.islower()
+        has_digit = has_digit or char.isdigit()
+    return has_upper and has_lower and has_digit
+~~~
+- The flags only ever move from False to True.
+- The function **returns a Boolean**; input and output belong outside the validator.
+
+### Testing a validator
+One valid example is not evidence. Partition the inputs:
+| Test type | Example |
+|---|---|
+| Boundary | 6 versus 7 characters |
+| Missing class | no upper / no lower / no digit |
+| Minimal valid | exactly one of each requirement |
+| Non-ASCII | letters or digits outside ASCII |
+| Empty / space | is whitespace allowed? |
+«'Abc1234'» → True, «'abc1234'» → False, «'ABC1234'» → False, «'Abcdefg'» → False.
+
+## Tokenising: split and join
+**Tokenising** breaks a string into **tokens**; the separating character is the **delimiter**.
+~~~
+text = 'one two three'
+text.split()                   # ['one', 'two', 'three']   (any whitespace)
+
+record = '17;92;81;12;46;5'
+record.split(';')              # ['17', '92', '81', '12', '46', '5']
+
+words = ['Python', 'is', 'useful']
+' '.join(words)                # 'Python is useful'
+'-'.join(words)                # 'Python-is-useful'
+~~~
+- The separator comes **before** «.join(...)».
+- Every joined element must be a string: «','.join([1, 2, 3])» raises TypeError. Convert first: «','.join(str(n) for n in [1, 2, 3])».
+- «split()» with no argument treats runs of spaces as one gap; «split(' ')» gives empty strings between double spaces.
+`,
+  cards: [
+    ['What is a string?', 'An immutable, ordered, indexed sequence of characters.'],
+    ['What does immutable mean for strings?', 'A string cannot be changed after creation; «name[0] = \'K\'» raises TypeError. You build a new string instead.'],
+    ['How do you "change" the first letter of «name»?', '«updated = \'K\' + name[1:]»'],
+    ['Single vs double quotes?', 'Equivalent. Use one kind to contain the other: «"It\'s valid"».'],
+    ['What do triple quotes allow?', 'A string that spans several lines.'],
+    ['What is a raw string?', 'A string prefixed with r, e.g. «r\'C:\\Users\'», where backslashes are not treated as escapes.'],
+    ['What do «\\n» and «\\t» mean?', 'Newline and tab escape sequences.'],
+    ['What does «f\'{score:.1f}\'» do?', 'Inserts score formatted to 1 decimal place.'],
+    ['For «language = \'Python\'», what is «language[6]»?', 'IndexError. The length is 6 but valid indexes are 0 to 5.'],
+    ['What does «text[::-1]» give?', 'A reversed copy of the string.'],
+    ['What does «text[-3:]» give?', 'The last three characters.'],
+    ['Indexing vs slicing out of range?', 'Indexing raises IndexError; slicing clips to the available characters.'],
+    ['What do «+» and «*» do with strings?', '«+» concatenates into a new string; «*» repeats a string n times.'],
+    ['Best way to combine many pieces of text?', 'Collect them in a list and use «\' \'.join(pieces)» once.'],
+    ['Do string methods change the original string?', 'Never. They return a new value.'],
+    ['What does «strip()» do?', 'Returns a copy with whitespace (or the given characters) removed from both ends only.'],
+    ['Why is «strip(\'.csv\')» a trap?', 'It strips any of the characters ., c, s, v from both ends, not the suffix. Use «removesuffix(\'.csv\')».'],
+    ['«find()» vs «index()» when the text is missing?', '«find()» returns -1; «index()» raises ValueError.'],
+    ['How do you test a prefix or suffix?', '«startswith()» and «endswith()».'],
+    ['What does «replace(old, new)» do?', 'Returns a new string with every occurrence of old replaced by new.'],
+    ['What do «isdigit()», «isalpha()» and «isalnum()» test?', 'All digits; all letters; all letters or digits.'],
+    ['Is «\'1200\'.isupper()» True?', 'No. islower/isupper need at least one cased character.'],
+    ['What is «casefold()» for?', 'Caseless comparison: a stronger lower() so YES, Yes and yes all match.'],
+    ['What is the limit of «title()»?', 'It is mechanical title-casing: names like McDonald come out as Mcdonald.'],
+    ['What does «capitalize()» do?', 'Makes the first character upper case and the rest lower case.'],
+    ['What is tokenising?', 'Breaking a string into tokens (substrings) at a delimiter, e.g. with «split()».'],
+    ['«split()» vs «split(\' \')»?', '«split()» splits on any run of whitespace. «split(\' \')» splits on each single space, giving empty strings for double spaces.'],
+    ['What does «\'-\'.join([\'a\', \'b\'])» return?', '«\'a-b\'». The separator comes before .join and every element must be a string.'],
+    ['What should a validator function return?', 'A Boolean. Input and output belong outside it.'],
+    ['Which test cases does a password validator need?', 'Boundary (6 vs 7 characters), each missing class, a minimal valid case, non-ASCII, and empty or whitespace.'],
+  ],
+  mcq: [
+    ['What does this print?\n~~~\nmessage = \'Hello, Belfast!\'\nprint(message[0:4])\n~~~', ['Hello', 'Hell', 'ello', 'H'], 1, 'Stop index 4 is excluded. (The slide comment says Hello, but that needs [0:5].)'],
+    ['What does this print?\n~~~\nword = \'Programming\'\nprint(word[3:7])\n~~~', ['gram', 'ogra', 'gramm', 'rogr'], 0, 'Indexes 3, 4, 5, 6.'],
+    ['What does this print?\n~~~\nprint(\'Python\'[::-1])\n~~~', ['Python', 'nohtyP', 'n', 'Error'], 1, 'A negative step reverses.'],
+    ['What happens?\n~~~\nname = \'Carmen\'\nname[0] = \'K\'\n~~~', ['name becomes Karmen', 'TypeError', 'IndexError', 'Nothing'], 1, 'Strings are immutable.'],
+    ['What does this print?\n~~~\nprint(\'Li\'[0:3] + \'Wu\'[0:3] + \'A9\'[-3:])\n~~~', ['IndexError', 'LiWuA9', 'Li Wu A9', 'LiWA9'], 1, 'Slices clip instead of raising errors.'],
+    ['«\'report.csv\'.find(\'data\')» returns…', ['0', '-1', 'None', 'ValueError'], 1, 'find returns -1 when not found.'],
+    ['What does this print?\n~~~\noriginal = \'  Python  \'\noriginal.strip()\nprint(len(original))\n~~~', ['6', '10', '8', '0'], 1, 'strip returns a new string; the original is unchanged.'],
+    ['Which gives «\'report\'» from «\'report.csv\'»?', ['«.strip(\'.csv\')» reliably', '«.removesuffix(\'.csv\')»', '«.find(\'.csv\')»', '«.split()»'], 1, 'removesuffix removes the exact ending.'],
+    ['«\'1200\'.isalnum()» is…', ['True', 'False', 'Error', 'None'], 0, 'All characters are letters or digits.'],
+    ['Which comparison accepts YES, Yes and yes?', ['«answer == \'yes\'»', '«answer.casefold() == \'yes\'»', '«answer.title() == \'yes\'»', '«answer.isalpha()»'], 1, 'Normalise before comparing.'],
+    ['What does this print?\n~~~\nprint(\'17;92;81\'.split(\';\'))\n~~~', ['[17, 92, 81]', '[\'17\', \'92\', \'81\']', '[\'17;92;81\']', '17 92 81'], 1, 'split returns a list of strings.'],
+    ['What does this print?\n~~~\nprint(\'-\'.join([\'Python\', \'is\', \'useful\']))\n~~~', ['Python is useful', 'Python-is-useful', '-Python-is-useful-', 'Error'], 1, 'The separator goes between the items.'],
+    ['«\',\'.join([1, 2, 3])» …', ['Returns \'1,2,3\'', 'Raises TypeError', 'Returns [1, 2, 3]', 'Returns \'123\''], 1, 'Every element must be a string.'],
+    ['Is «\'abc1234\'» valid for: 7+ characters, one upper, one lower, one digit?', ['Valid', 'Invalid: no uppercase', 'Invalid: too short', 'Invalid: no digit'], 1, 'It has no upper-case letter.'],
+    ['What does this print?\n~~~\nscore = 72.456\nprint(f\'{score + 5:.1f}\')\n~~~', ['72.5', '77.5', '77.456', '77.4'], 1, '77.456 rounded to 1 d.p. (The slide comment says 72.5, which is a slip.)'],
+    ['What does this print?\n~~~\nprint(\'a  b\'.split(\' \'))\n~~~', ['[\'a\', \'b\']', '[\'a\', \'\', \'b\']', '[\'a  b\']', '[\'a\', \' \', \'b\']'], 1, 'Splitting on a single space leaves an empty string between two spaces.'],
+    ['What does «\'mARk doNNelly\'.title()» give?', ['Mark donnelly', 'Mark Donnelly', 'MARK DONNELLY', 'mark Donnelly'], 1, 'First letter of each word upper, the rest lower.'],
+    ['Replacing «up» with «down» in «\'upload\'» gives…', ['upload', 'download', 'downdown', 'Error'], 1, 'replace works on substrings, not whole words.'],
+  ],
+  blanks: [
+    'Strings are {{immutable}}: their characters cannot be reassigned.',
+    '«len(\'Python\')» is {{6}} and the last valid index is {{5}}.',
+    '«text[::{{-1}}]» returns the string reversed.',
+    '«\'  hi  \'.{{strip}}()» removes whitespace from both ends.',
+    '«filename.{{endswith}}(\'.csv\')» tests the end of a string.',
+    '«filename.{{find}}(\'data\')» returns -1 when the text is not found.',
+    '«clean.{{replace}}(\'report\', \'summary\')» swaps every matching substring.',
+    '«value.{{isdigit}}()» is True when every character is a digit.',
+    '«answer.{{casefold|lower}}() == \'yes\'» compares without caring about capitals.',
+    '«record.{{split}}(\';\')» breaks a string into a list of tokens.',
+    '«\' \'.{{join}}(words)» combines a list of strings into one string.',
+    'The character that separates tokens is called the {{delimiter}}.',
+    'A string prefixed with {{r}} is a raw string.',
+    'Assigning to «name[0]» raises a {{TypeError}}.',
+    'Breaking a string into tokens is called {{tokenising|tokenizing|tokenisation|tokenization}}.',
+  ],
+  exercises: [
+    {
+      title: 'String positions (Lab 11, task 1)',
+      task: 'Ask for a non-empty word or phrase and display the first character, last character, first three characters and the whole input reversed. Use indexing and slicing, not a loop. Predict first for «Programming».',
+      solution: `~~~
+def main():
+    text = input('Enter a word or short phrase: ')
+    if not text:
+        print('Nothing entered.')
+        return
+    print('First character:', text[0])
+    print('Last character:', text[-1])
+    print('First three characters:', text[:3])
+    print('Reversed:', text[::-1])
+
+main()
+~~~
+For «Programming»: P, g, Pro, gnimmargorP. Also «word[3:7]» is «gram». A two-letter word works because a slice past the end just returns what exists; «text[0]» on an **empty** string would raise IndexError, hence the check.`
+    },
+    {
+      title: 'Login name generator (Lab 11, task 2)',
+      task: 'Read first name, surname and student ID, strip stray spaces, and build the login from the first three characters of each name and the last three of the ID. Amanda Spencer, ENG6721 gives «AmaSpe721». Extension: lower case, and find a collision.',
+      solution: `~~~
+def get_login_name(first, last, idnumber):
+    first = first.strip()
+    last = last.strip()
+    idnumber = idnumber.strip()
+    return first[:3] + last[:3] + idnumber[-3:]
+
+def main():
+    first = input('First name: ')
+    last = input('Surname: ')
+    idnumber = input('Student ID: ')
+    login = get_login_name(first, last, idnumber)
+    print('Login name:', login)
+    print('Lowercase:', login.lower())
+
+main()
+~~~
+Li Wu with ID A9 gives «LiWuA9»: no crash, but shorter than a real system would want. **Collision**: Amanda Spencer ENG6721 and Amar Spears BUS4721 both get «AmaSpe721». Mitigation: use more of the ID (or all of it), or add a number when the login already exists.`
+    },
+    {
+      title: 'Cleaning user input (Lab 11, task 3)',
+      task: 'Ask for a full name. Keep the original, make a cleaned version with surrounding whitespace removed and title-style capitals, and show both between vertical bars. Extension: keep going until the user enters 999.',
+      solution: `~~~
+def main():
+    raw = input('Enter a full name (999 to stop): ')
+    while raw.strip() != '999':
+        cleaned = raw.strip().title()
+        print(f'Raw:     |{raw}|')
+        print(f'Cleaned: |{cleaned}|')
+        if not cleaned:
+            print('(blank input)')
+        raw = input('Enter a full name (999 to stop): ')
+
+main()
+~~~
+Limits of «title()»: «o'neill» becomes «O'Neill» (it capitalises after the apostrophe, which also turns «it's» into «It'S»), «mcdonald» becomes «Mcdonald», and «anne-marie» becomes «Anne-Marie». It also leaves double spaces **inside** the name; «' '.join(raw.split()).title()» fixes those.`
+    },
+    {
+      title: 'Search and replace (Lab 11, task 4)',
+      task: 'Read an instruction sentence. Report whether it contains «left» and «up», then print a corrected sentence where every «left» becomes «right» and every «up» becomes «down». Test «upload» and think about substring versus whole-word replacement.',
+      solution: `~~~
+def main():
+    sentence = input('Instruction: ')
+    print('Contains left:', 'left' in sentence)
+    print('Contains up:', 'up' in sentence)
+    corrected = sentence.replace('left', 'right').replace('up', 'down')
+    print('Corrected:', corrected)
+
+main()
+~~~
+«Move left, go up, then turn left.» becomes «Move right, go down, then turn right.» Remember to **store** the result: «replace()» returns a new string. Problem: «upload» becomes «download» and «cup» becomes «cdown», because replace works on substrings. A whole-word version tokenises first:
+~~~
+SWAPS = {'left': 'right', 'up': 'down'}
+
+def correct(sentence):
+    result = []
+    for word in sentence.split():
+        core = word.strip('.,!?')
+        if core in SWAPS:
+            word = word.replace(core, SWAPS[core])
+        result.append(word)
+    return ' '.join(result)
+
+print(correct('Move left, go up, then upload left.'))
+~~~`
+    },
+    {
+      title: 'Password validator (Lab 11, task 5)',
+      task: 'Read a password and create four Booleans: «length_ok» (at least 7), «upper_ok», «lower_ok», «digit_ok». Display each result, and print "Valid password" only when all are True. Use character traversal with «isupper()», «islower()» and «isdigit()».',
+      solution: `~~~
+def check_password(password):
+    length_ok = len(password) >= 7
+    upper_ok = False
+    lower_ok = False
+    digit_ok = False
+    for char in password:
+        if char.isupper():
+            upper_ok = True
+        elif char.islower():
+            lower_ok = True
+        elif char.isdigit():
+            digit_ok = True
+    return length_ok, upper_ok, lower_ok, digit_ok
+
+def main():
+    password = input('Password: ')
+    length_ok, upper_ok, lower_ok, digit_ok = check_password(password)
+    print('Length requirement:', length_ok)
+    print('Uppercase requirement:', upper_ok)
+    print('Lowercase requirement:', lower_ok)
+    print('Digit requirement:', digit_ok)
+    if length_ok and upper_ok and lower_ok and digit_ok:
+        print('Valid password')
+    else:
+        print('Invalid password')
+
+main()
+~~~
+Required tests: «Abc1234» valid; «abc1234» no uppercase; «ABC1234» no lowercase; «Abcdefg» no digit; «Ab1xyz» too short (6); «Ab1xyzz» valid at the boundary (7). Unlike the lecture version there is no early return, so every rule is reported even when the length fails.`
+    },
+    {
+      title: 'URL validation and repair (Lab 11, task 6)',
+      task: 'Strip the input. If it already starts with «http://» or «https://», leave it. Otherwise, if it starts with «www.» and ends with «.com», add «https://» in front. Anything else is an invalid format.',
+      solution: `~~~
+def repair_url(text):
+    url = text.strip()
+    lowered = url.lower()
+    if ' ' in url:
+        return None
+    if lowered.startswith('http://') or lowered.startswith('https://'):
+        return url
+    if lowered.startswith('www.') and lowered.endswith('.com') and len(url) > len('www..com'):
+        return 'https://' + url
+    return None
+
+def main():
+    result = repair_url(input('Website: '))
+    if result is None:
+        print('Invalid format: expected www.example.com or a full http(s) address.')
+    else:
+        print('Updated URL:', result)
+
+main()
+~~~
+«www.vrpassistant.com» becomes «https://www.vrpassistant.com». Check the protocol **first**, as the sheet suggests. Tests: upper-case «WWW.EXAMPLE.COM» (accepted via the lower-cased copy), «example.com» (invalid: no www.), «www.example.org» (invalid), «www. example.com» (invalid: embedded space), and «www..com» (invalid: nothing between).`
+    },
+    {
+      title: 'Tokenising sentences (Lab 11, task 7)',
+      task: 'Ask for a sentence, split it into words on whitespace, print each with a number starting at 1, and report the total. Extension: report the longest token. Compare «split()» with «split(" ")».',
+      solution: `~~~
+def main():
+    sentence = input('Sentence: ')
+    words = sentence.split()
+    number = 1
+    for word in words:
+        print(f'Word {number}: {word}')
+        number += 1
+    print('Total words:', len(words))
+
+    if words:
+        longest = words[0]
+        for word in words:
+            if len(word.strip('.,!?')) > len(longest.strip('.,!?')):
+                longest = word
+        print('Longest:', longest.strip('.,!?'))
+
+main()
+~~~
+«'Python  is'.split()» gives «['Python', 'is']» but «.split(' ')» gives «['Python', '', 'is']», so the count would be wrong: plain «split()» is the better choice for ordinary text. Punctuation sticks to the last token («useful.»), so it is stripped before comparing lengths.`
+    },
+    {
+      title: 'Pig Latin translator (Lab 11, task 8)',
+      task: 'For each word: move its first character to the end, add «AY», and convert to upper case. Split the sentence, transform each word with slicing, collect them in a list and rebuild with «" ".join(...)». «Python is the best» gives «YTHONPAY SIAY HETAY ESTBAY».',
+      solution: `~~~
+def pig_latin_word(word):
+    return (word[1:] + word[0] + 'AY').upper()
+
+def pig_latin(sentence):
+    translated = []
+    for word in sentence.split():          # no tokens for empty input, so no indexing error
+        translated.append(pig_latin_word(word))
+    return ' '.join(translated)
+
+def main():
+    print(pig_latin(input('Sentence: ')))
+
+main()
+~~~
+Checks: one-letter word «a» gives «AAY»; repeated spaces are fine because «split()» ignores them; empty input prints an empty line instead of crashing. Punctuation travels with the word («best.» gives «EST.BAY»), which is acceptable for this simplified version.`
+    },
+    {
+      title: 'Design test cases (Lab 11, task 9)',
+      task: 'For the password validator (task 5), design at least six test cases before running them: two normal, two boundary and two invalid or robustness cases. Record input, expected result and reason.',
+      solution: `| Type | Input | Expected | Reason |
+|---|---|---|---|
+| Normal | «Abc1234» | Valid | Meets every rule |
+| Normal | «Summer2026» | Valid | Longer, mixed |
+| Boundary | «Ab1xyz» | Invalid (length) | 6 characters: just under |
+| Boundary | «Ab1xyzz» | Valid | Exactly 7 characters |
+| Invalid | «abc1234» | Invalid (no upper) | One class missing |
+| Invalid | «ABC1234» | Invalid (no lower) | One class missing |
+| Invalid | «Abcdefg» | Invalid (no digit) | One class missing |
+| Robustness | (empty) | Invalid, no crash | Empty input |
+| Robustness | «Ab1 xyz» | Decide: is a space allowed? | Whitespace policy |
+
+Quality check: every requirement is linked to at least one test, each rule fails **on its own** in some test (so one failure can't hide another), and the exact boundary (7) is included, not just a value near it. Then add "actual" and "pass/fail" columns when you run them.`
+    },
+    {
+      title: 'Card details (lecture try it out)',
+      task: 'Read a 16-digit card number and an expiry date typed as «mmyy». Show the last four digits and the date as «mm/20yy».',
+      solution: `~~~
+def main():
+    card_num = input('Enter your credit card number: ').replace(' ', '')
+    exp_date = input('Enter the expiry date as mmyy, e.g. 0927: ').strip()
+    if len(card_num) != 16 or not card_num.isdigit():
+        print('The card number must be 16 digits.')
+    elif len(exp_date) != 4 or not exp_date.isdigit():
+        print('The expiry date must be four digits.')
+    else:
+        print(f'The last four digits of your number are {card_num[-4:]}.')
+        print(f'The card expiration date is {exp_date[:2]}/20{exp_date[-2:]}.')
+
+main()
+~~~
+The lecture answer is the two print lines; the validation is the defensive extra (N-ZOMBIES: interface and boundary).`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py16', week: 11, title: 'CW2 practice and OOP refresher',
+  summary: 'Preparation for the Practical Skills Assessment on 6 January 2027: the practice-task checklist, the three prep tasks from the week 11 lecture, and the DVD classes and objects refresher.',
+  notes: `
+## The assessment
+**CW2 Practical Skills Assessment (PSA): Wednesday 6 January 2027**, in a supervised lab. It is worth 60% and there is **no resit opportunity** for the second class test. Dates, permitted materials and test conditions may change: **Blackboard documentation is the source of truth**, not old slides or what other students say.
+
+### How to prepare
+- Read the published PSA instructions in full
+- Watch the video explaining the practice coding tasks
+- Work through **each** practice coding task
+- Produce and test **independent** solutions
+- Prepare permitted notes within the documented limits
+- Attend the allocated lab at the right time (be early)
+
+Week 12 has no formal practical worksheet: staff are on hand for the CW2 practice challenges and questions from the revision lecture.
+
+## Practice task design checklist
+| Check | Ask yourself |
+|---|---|
+| **Inputs** | Types, formats, boundaries |
+| **Outputs** | Values, formatting, return types |
+| **Algorithm** | Loop state and invariants |
+| **Failure** | Invalid or empty data |
+| **Tests** | Normal, boundary and exceptional cases |
+
+A useful solution is one you can **explain, test and reconstruct**, not one that ran once, or worse, one that AI said would work. Apply the checklist to string analysis, password validation, classes and list algorithms.
+
+## What the practice tasks draw on
+The lecture's example task asks for: **variables, functions, file I/O, a for loop, an if/else statement and augmented operators** («+=»). Make sure you can write each without help.
+
+## Classes and objects in six steps (DVD refresher)
+~~~
+class DVD:
+    def __init__(self, title, year_of_release, runtime_minutes):
+        self.title = title
+        self.year_of_release = year_of_release
+        self.runtime_minutes = runtime_minutes
+
+    def __str__(self):
+        return f'{self.title} ({self.year_of_release}) - {self.runtime_minutes} minutes'
+
+dvd = DVD('The Example Film', 2024, 105)
+print(dvd)          # The Example Film (2024) - 105 minutes
+~~~
+1. **Class** with «__init__» storing the properties on «self»
+2. **«__str__»** returning a formatted string
+3. **Create an object** and print it
+4. **Separate file**: «from dvd import DVD»
+5. **Load from a text file**: split each line, convert the numbers, append objects to a list
+6. **Subclass** with «super().__init__(...)», extra properties, a new method and an overridden «__str__»
+
+~~~
+class TVShowDVD(DVD):
+    def __init__(self, title, year_of_release, runtime_minutes, number_of_episodes, rating):
+        super().__init__(title, year_of_release, runtime_minutes)
+        self.number_of_episodes = number_of_episodes
+        self.rating = rating
+
+    def episode_length_minutes(self):
+        return self.runtime_minutes / self.number_of_episodes
+
+    def __str__(self):
+        return f'{super().__str__()} | {self.number_of_episodes} episodes | Rated {self.rating}'
+
+show = TVShowDVD('Example Series', 2024, 600, 10, '15')
+print(show)
+print(f'Average episode: {show.episode_length_minutes():.1f} minutes')    # 60.0
+~~~
+`,
+  cards: [
+    ['When is the COM161 CW2 Practical Skills Assessment?', 'Wednesday 6 January 2027, in a supervised lab. Check Blackboard for the confirmed details.'],
+    ['Is there a resit for Class Test 2?', 'No. (There was a resit invitation for Class Test 1 only.)'],
+    ['What is the source of truth for assessment details?', 'The module guide and Blackboard documentation, not legacy slides or other students.'],
+    ['The five-part practice task checklist?', 'Inputs, outputs, algorithm, failure, tests.'],
+    ['What makes a solution "useful"?', 'You can explain it, test it and reconstruct it yourself.'],
+    ['Three kinds of test case?', 'Normal, boundary and exceptional (invalid or empty).'],
+    ['Which features did the lecture\'s practice file task require?', 'Variables, functions, file I/O, a for loop, an if/else statement and augmented operators.'],
+    ['What is an augmented operator?', 'An operator that updates a variable in place, e.g. «count += 1».'],
+    ['How do you turn the line «The Example Film|2024|105» into a DVD object?', '«title, year, runtime = line.strip().split(\'|\')» then «DVD(title, int(year), int(runtime))».'],
+    ['How does «TVShowDVD» reuse DVD\'s setup?', '«super().__init__(title, year_of_release, runtime_minutes)» in its own «__init__».'],
+    ['How does a subclass extend the parent\'s «__str__»?', 'Call «super().__str__()» and add its own details to the returned string.'],
+    ['How do you raise an error for an invalid grade?', '«raise ValueError(\'Grade must be between 0 and 100\')»'],
+    ['How does «find_min» work without the built-in «min()»?', 'Start with the first element, loop through the list, and replace the current minimum whenever a smaller value is found.'],
+    ['What happens in week 12 labs?', 'No formal worksheet: support for the CW2 practice challenges and revision questions.'],
+  ],
+  mcq: [
+    ['Fill the blank: «min_value = [Blank 2]» in find_min(numbers).', ['«0»', '«numbers[0]»', '«None»', '«len(numbers)»'], 1, 'Initialise with the first element, so negative lists work too.'],
+    ['Fill the blank: «if [Blank 5]:» in find_min.', ['«num > min_value»', '«num < min_value»', '«num == min_value»', '«min_value < num»'], 1, 'Update when the current number is smaller.'],
+    ['With A 90-100, B 80-89, C 70-79, D 60-69, F 0-59, what is the letter grade for 80?', ['A', 'B', 'C', 'D'], 1, '80 is the bottom of the B range.'],
+    ['With plus for the top third and minus for the bottom third of a range, 97 is…', ['A', 'A+', 'A-', 'B+'], 1, 'The lecture\'s example.'],
+    ['With plus/minus thirds, 82 is…', ['B', 'B+', 'B-', 'C+'], 2, 'The lecture\'s example: lower third of 80 to 89.'],
+    ['What should «Student(\'Sam\', 150)» do if grades must be 0 to 100?', ['Store 150', 'Raise ValueError', 'Store 100', 'Print a warning and continue'], 1, 'Invalid grades raise an exception with a clear message.'],
+    ['What does this print?\n~~~\nclass DVD:\n    def __init__(self, title, year, runtime):\n        self.title = title\n        self.year = year\n        self.runtime = runtime\n    def __str__(self):\n        return f\'{self.title} ({self.year})\'\n\nprint(DVD(\'Example\', 2024, 105))\n~~~', ['DVD object', 'Example (2024)', 'Example 2024 105', 'Error'], 1, 'print uses __str__.'],
+    ['Why convert with «int(year)» when loading DVDs from a file?', ['Files store numbers as binary', 'Everything read from a text file is a string', 'split() returns integers', 'It is not needed'], 1, 'Convert before doing arithmetic or comparisons.'],
+    ['A show has runtime 600 and 10 episodes. «episode_length_minutes()» returns…', ['60.0', '6000', '590', '0.0166'], 0, '600 / 10.'],
+    ['Which character counts as whitespace for «isspace()»?', ['Only spaces', 'Spaces, tabs and newlines', 'Only tabs', 'Punctuation'], 1, 'So a newline at the end of each line is counted.'],
+    ['Which is an exceptional (not boundary) test for find_min?', ['[12, 3, 7]', '[5]', '[]', '[0, 0]'], 2, 'An empty list has no first element: decide what should happen.'],
+    ['The best evidence that a practice solution is ready is…', ['It ran once', 'An AI said it works', 'You can explain, test and rebuild it', 'It is long'], 2, 'From the practice task checklist.'],
+  ],
+  blanks: [
+    'The CW2 Practical Skills Assessment is on {{6}} January 2027.',
+    'The practice checklist: inputs, outputs, {{algorithm}}, failure, tests.',
+    'Test with normal, {{boundary}} and exceptional cases.',
+    '«total {{+=}} 1» is an example of an augmented operator.',
+    '«{{raise}} ValueError(\'Invalid grade\')» signals an invalid value.',
+    '«class TVShowDVD({{DVD}}):» makes TVShowDVD a subclass of DVD.',
+    '«from dvd {{import}} DVD» lets another file use the class.',
+    'In find_min, min_value starts as «numbers[{{0}}]».',
+  ],
+  exercises: [
+    {
+      title: 'Prep task 1: character counts in a file',
+      task: 'Read a text file and report the number of uppercase letters, lowercase letters, digits and whitespace characters. Your code should use variables, functions, file I/O, a for loop, if/else and augmented operators.',
+      solution: `~~~
+def count_characters(filename):
+    upper = 0
+    lower = 0
+    digits = 0
+    spaces = 0
+    with open(filename, 'r') as infile:
+        for line in infile:
+            for char in line:
+                if char.isupper():
+                    upper += 1
+                elif char.islower():
+                    lower += 1
+                elif char.isdigit():
+                    digits += 1
+                elif char.isspace():
+                    spaces += 1
+    return upper, lower, digits, spaces
+
+def main():
+    filename = input('Enter the file name: ')
+    try:
+        upper, lower, digits, spaces = count_characters(filename)
+    except FileNotFoundError:
+        print('That file could not be found.')
+    else:
+        print('Uppercase letters:', upper)
+        print('Lowercase letters:', lower)
+        print('Digits:', digits)
+        print('Whitespace characters:', spaces)
+
+main()
+~~~
+Whitespace includes the newline at the end of each line and tabs. Test with an empty file, a file with one line, and a missing file.`
+    },
+    {
+      title: 'Prep task 2: Student letter grades',
+      task: 'Write a «Student» class with «name» (string) and «grade» (integer 0 to 100) and a method «get_letter_grade()»: A 90-100, B 80-89, C 70-79, D 60-69, F 0-59.',
+      solution: `~~~
+class Student:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+
+    def get_letter_grade(self):
+        if self.grade >= 90:
+            return 'A'
+        elif self.grade >= 80:
+            return 'B'
+        elif self.grade >= 70:
+            return 'C'
+        elif self.grade >= 60:
+            return 'D'
+        else:
+            return 'F'
+
+student = Student('Ava', 85)
+print(student.name, student.get_letter_grade())     # Ava B
+~~~
+Test the boundaries: 59, 60, 69, 70, 79, 80, 89, 90, 0 and 100.`
+    },
+    {
+      title: 'Prep task 2 revised: plus, minus and validation',
+      task: 'Amend «get_letter_grade()» to add «+» if the grade is in the upper third of its range and «-» if it is in the lower third (97 gives «A+», 82 gives «B-»). If the grade is not valid, raise a «ValueError» with an appropriate message.',
+      solution: `~~~
+class Student:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+
+    def get_letter_grade(self):
+        if not isinstance(self.grade, int) or not 0 <= self.grade <= 100:
+            raise ValueError('Grade must be a whole number between 0 and 100')
+        if self.grade < 60:
+            return 'F'
+        if self.grade == 100:
+            return 'A+'
+        letter = 'DCBA'[(self.grade - 60) // 10]     # 60s D, 70s C, 80s B, 90s A
+        position = self.grade % 10                   # 0 to 9 within the band
+        if position >= 7:
+            return letter + '+'
+        if position <= 2:
+            return letter + '-'
+        return letter
+
+for grade in (97, 82, 85, 60, 100, 45):
+    print(grade, Student('Test', grade).get_letter_grade())
+
+try:
+    Student('Test', 150).get_letter_grade()
+except ValueError as error:
+    print('Error:', error)
+~~~
+Output: 97 A+, 82 B-, 85 B, 60 D-, 100 A+, 45 F. Each band has ten marks, so "thirds" needs a decision: here the last digit 0 to 2 is minus, 3 to 6 is plain and 7 to 9 is plus, which matches both lecture examples. F gets no sign. State the rule you chose in a comment; a marker can then check your code against it.`
+    },
+    {
+      title: 'Prep task 3: find_min blanks',
+      task: 'Fill in the seven blanks and check the program prints 0.\n~~~\ndef find_min([Blank 1]):\n    min_value = [Blank 2]\n    for [Blank 3] in [Blank 4]:\n        if [Blank 5]:\n            [Blank 6]\n    return [Blank 7]\n\nresult = find_min([12, 3, 7, 0, 15])\nprint(result)\n~~~',
+      solution: `~~~
+def find_min(numbers):
+    min_value = numbers[0]          # start with the first element
+    for num in numbers:             # go through the list
+        if num < min_value:         # smaller than the smallest so far?
+            min_value = num         # then it is the new minimum
+    return min_value
+
+result = find_min([12, 3, 7, 0, 15])
+print(result)                       # 0
+~~~
+Blanks: 1 «numbers», 2 «numbers[0]», 3 «num», 4 «numbers», 5 «num < min_value», 6 «min_value = num», 7 «min_value». Starting from «numbers[0]» rather than 0 matters: with 0, a list like «[5, 9]» would wrongly give 0. An empty list raises IndexError, so decide whether to check for it.`
+    },
+    {
+      title: 'DVD class and object (refresher)',
+      task: 'Create a «DVD» class with title, year of release and runtime in minutes, and a «__str__» that returns the details in a formatted string. Create "The Example Film", 2024, 105 minutes and print it.',
+      solution: `~~~
+class DVD:
+    def __init__(self, title, year_of_release, runtime_minutes):
+        self.title = title
+        self.year_of_release = year_of_release
+        self.runtime_minutes = runtime_minutes
+
+    def __str__(self):
+        return f'{self.title} ({self.year_of_release}) - {self.runtime_minutes} minutes'
+
+dvd = DVD('The Example Film', 2024, 105)
+print(dvd)
+~~~
+Output: «The Example Film (2024) - 105 minutes».`
+    },
+    {
+      title: 'DVDs in a separate file and from a text file (refresher)',
+      task: 'With the class saved in «dvd.py»: (1) in another file create two DVD objects and print them; (2) load «dvds.txt», which has one DVD per line as «title|year|runtime», into a list of DVD objects and print each.',
+      solution: `~~~
+from dvd import DVD
+
+dvd1 = DVD('The Example Film', 2024, 105)
+dvd2 = DVD('Another Example', 2022, 98)
+print(dvd1)
+print(dvd2)
+
+dvds = []
+with open('dvds.txt', encoding='utf-8') as file:
+    for line in file:
+        if line.strip():
+            title, year, runtime = line.strip().split('|')
+            dvds.append(DVD(title, int(year), int(runtime)))
+
+for dvd in dvds:
+    print(dvd)
+~~~
+The delimiter here is «|». Convert year and runtime with «int()» because everything read from a file is a string. The «if line.strip()» guard skips blank lines, which would otherwise crash the unpacking.`
+    },
+    {
+      title: 'TVShowDVD subclass (refresher)',
+      task: 'Create «TVShowDVD», inheriting from «DVD», adding «number_of_episodes» and «rating», with a method that calculates the average episode length from the total runtime, and its own «__str__».',
+      solution: `~~~
+class DVD:
+    def __init__(self, title, year_of_release, runtime_minutes):
+        self.title = title
+        self.year_of_release = year_of_release
+        self.runtime_minutes = runtime_minutes
+
+    def __str__(self):
+        return f'{self.title} ({self.year_of_release}) - {self.runtime_minutes} minutes'
+
+class TVShowDVD(DVD):
+    def __init__(self, title, year_of_release, runtime_minutes, number_of_episodes, rating):
+        super().__init__(title, year_of_release, runtime_minutes)
+        self.number_of_episodes = number_of_episodes
+        self.rating = rating
+
+    def episode_length_minutes(self):
+        if self.number_of_episodes == 0:
+            return 0.0
+        return self.runtime_minutes / self.number_of_episodes
+
+    def __str__(self):
+        return f'{super().__str__()} | {self.number_of_episodes} episodes | Rated {self.rating}'
+
+show = TVShowDVD('Example Series', 2024, 600, 10, '15')
+print(show)
+print(f'Average episode: {show.episode_length_minutes():.1f} minutes')
+~~~
+Output: «Example Series (2024) - 600 minutes | 10 episodes | Rated 15» and «Average episode: 60.0 minutes». The zero check is the defensive extra: the slide version would crash with ZeroDivisionError for a show with no episodes.`
+    },
+  ]
+},
+
   ]
 });

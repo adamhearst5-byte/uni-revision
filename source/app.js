@@ -40,7 +40,9 @@
     { id: 'k2', mod: 'db', date: '2026-11-09', what: 'COM106 Set Exercise', detail: 'Week 8, in your lab session · 40% · 90 minutes, practical SQL Server skills.', approx: true, big: true },
     { id: 'k3', mod: 'py', date: '2026-11-09', what: 'COM161 practice coding tasks released', detail: 'Week 8 · do them all before Class Test 2.', approx: true },
     { id: 'k4', mod: 'db', date: '2026-12-11', time: '12:00', what: 'COM106 Assignment due', detail: 'Friday 12 noon · 60% · 3-page design document + 10-minute screencast.', big: true },
-    { id: 'k5', mod: 'py', date: '2026-12-14', what: 'COM161 Class Test 2', detail: 'Week 13 · 60% · practical coding under exam conditions, 90 minutes.', approx: true, big: true },
+    { id: 'k6', mod: 'py', date: '2026-12-07', what: 'COM161 last teaching week', detail: 'Week 12 · revision lecture; labs support the CW2 practice tasks (no formal worksheet).' },
+    { id: 'k5', mod: 'py', date: '2027-01-06', what: 'COM161 Class Test 2 (Practical Skills Assessment)', detail: 'Wednesday 6 January · 60% · practical coding in a supervised lab. No resit. Check Blackboard for your time and room.', big: true },
+    { id: 'k7', mod: 'py', date: '2027-01-25', what: 'Semester 2 starts', detail: 'Full-time students may be in different day and time slots than semester 1.' },
   ];
   function teachingWeek(d) { const n = Math.floor(daysBetween(SEM_START, d) / 7) + 1; return n >= 1 && n <= 15 ? n : null; }
 

@@ -26,6 +26,10 @@ MAP = {
     'com161-w7-clean-defensive-coding': 'py9',
     'com161-w8-dictionaries-sets': 'py10',
     'com161-w8-git': 'py11',
+    'com161-w9-classes-objects': 'py12',
+    'com161-w9-copilot': 'py13',
+    'com161-w10-encapsulation-inheritance': 'py14',
+    'com161-w11-strings': 'py15',
 }
 
 
