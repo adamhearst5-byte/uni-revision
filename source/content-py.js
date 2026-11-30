@@ -1706,5 +1706,1500 @@ Also better: close the second file, or use «with open("scores.txt") as f:». Ou
   ]
 },
 
+/* ------------------------------------------------------------------ */
+{
+  id: 'py8', week: 7, title: 'Lists and tuples',
+  summary: 'Creating, indexing, traversing and slicing lists, membership, list methods, mutation vs returned results, aliasing and copying, processing patterns, 2D lists, tuples, lambda and list comprehensions.',
+  notes: `
+## Why lists
+One name for a whole collection of related values, instead of «temperature_1», «temperature_2»… A list can be **indexed, traversed and modified**, so the same code works for 4 readings or 100.
+~~~
+temperatures = [12.5, 14.0, 11.8, 15.2]
+~~~
+A list is:
+- **Ordered**: each element keeps a stable position. Ordered does **not** mean sorted.
+- **Indexed**: positions start at **0**.
+- **Mutable**: elements can be replaced.
+- **Dynamic**: items can be added or removed.
+
+## Creating lists
+~~~
+names = ['Ava', 'Ben', 'Cara']
+scores = []                        # empty list
+numbers = list(range(1, 10, 2))    # [1, 3, 5, 7, 9]  (stop is excluded)
+zeros = [0] * 5                    # repetition: [0, 0, 0, 0, 0]
+more = [1, 2, 3] + [4, 5]          # concatenation makes a new list
+~~~
+
+## Indexing
+| Value | 12.5 | 14.0 | 11.8 | 15.2 |
+|---|---|---|---|---|
+| Positive index | 0 | 1 | 2 | 3 |
+| Negative index | -4 | -3 | -2 | -1 |
+~~~
+temperatures[0]      # 12.5
+temperatures[-1]     # 15.2  (last item)
+len(temperatures)    # 4
+~~~
+Valid positive indexes run from 0 to «len(list) - 1». Going beyond raises an **IndexError**. The index is a position, not the stored value.
+
+## Traversing
+~~~
+for temperature in temperatures:          # by value: when position doesn't matter
+    print(temperature)
+
+for index in range(len(temperatures)):    # by index: when you need to replace or track
+    temperatures[index] += 1
+~~~
+
+## Slicing
+Same half-open model as «range»: start included, stop excluded.
+~~~
+days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+days[2:4]     # ['Wed', 'Thu']
+days[:3]      # ['Mon', 'Tue', 'Wed']
+days[4:]      # ['Fri', 'Sat', 'Sun']
+days[::2]     # ['Mon', 'Wed', 'Fri', 'Sun']
+days[::-1]    # reversed copy
+days[2:99]    # no error: slice boundaries are clipped
+~~~
+**Indexing returns an element; slicing returns a new list.** «days[2]» is a string, «days[2:3]» is a one-item list.
+
+## Membership and searching
+~~~
+courses = ['Math', 'Physics', 'Math', 'CompSci']
+'Math' in courses          # True
+'French' not in courses    # True
+courses.index('Math')      # 0  (position of the first match)
+courses.count('Math')      # 2
+~~~
+Use «in» for existence. «index()» raises a ValueError if the value is missing, so guard it: «if term in courses: position = courses.index(term)».
+
+## Core operations
+| Job | Code | Notes |
+|---|---|---|
+| Add to the end | «courses.append('German')» | one item at a time |
+| Add at a position | «courses.insert(1, 'Art')» | slots the value in |
+| Add every item of another list | «values.extend([3, 4])» | «append([3, 4])» would add one nested list |
+| Remove by value | «courses.remove('Math')» | first match only |
+| Remove by position | «del courses[0]» | |
+| Remove and get it back | «removed = courses.pop(1)» | |
+| Empty the list | «courses.clear()» | |
+| Sort in place | «courses.sort()» | changes the list |
+| Sorted copy | «ordered = sorted(courses)» | original unchanged |
+| Aggregate | «min(scores)», «max(scores)», «sum(scores)» | |
+Missing values and invalid indexes raise exceptions, so use try/except or check first.
+
+## Mutation vs a returned result
+~~~
+numbers = [3, 1, 2]
+result = numbers.sort()      # numbers is now [1, 2, 3], result is None
+
+numbers = [3, 1, 2]
+result = sorted(numbers)     # numbers still [3, 1, 2], result is [1, 2, 3]
+~~~
+«sort()» and «append()» **mutate** the list and return «None». «sorted()» **returns a new list**.
+
+## Aliasing and copying
+~~~
+original = [1, 2, 3]
+alias = original           # same list, two names
+alias.append(4)
+print(original)            # [1, 2, 3, 4]
+
+copy = original.copy()     # or original[:]
+copy.append(5)             # original is not affected
+~~~
+Assignment copies the **reference**, not the list. «.copy()» is **shallow**: nested lists inside are still shared.
+
+A list passed to a function is the same list, so changes inside the function are seen by the caller:
+~~~
+def add_bonus(scores):
+    for index in range(len(scores)):
+        scores[index] += 5
+
+marks = [45, 63, 71]
+add_bonus(marks)
+print(marks)               # [50, 68, 76]
+~~~
+Decide on purpose whether a function modifies the caller's list or returns a new one.
+
+## Three processing patterns
+~~~
+total = 0                    # ACCUMULATE
+for score in scores:
+    total += score
+
+passes = 0                   # COUNT
+for score in scores:
+    if score >= 40:
+        passes += 1
+
+high_scores = []             # FILTER
+for score in scores:
+    if score >= 70:
+        high_scores.append(score)
+~~~
+Identify the pattern before choosing the syntax.
+
+## Worked example: Megan's coffee shop
+~~~
+NUM_EMPLOYEES = 6
+
+def main():
+    hours = [0] * NUM_EMPLOYEES
+    for index in range(NUM_EMPLOYEES):
+        hours[index] = float(input(f'Enter the hours worked by employee {index + 1}: '))
+    pay_rate = float(input('Enter the hourly pay rate: '))
+    for index in range(NUM_EMPLOYEES):
+        gross_pay = hours[index] * pay_rate
+        print(f'Gross pay for employee {index + 1}: £{gross_pay:,.2f}')
+
+if __name__ == '__main__':
+    main()
+~~~
+- «if __name__ == '__main__':» runs «main()» only when the file is run directly, not when it is imported. «__name__» is a "dunder" (double underscore) variable.
+- **Parallel lists** («NAMES», «RATES», «hours_worked»): the same index must refer to the same employee in every list.
+- A running total alone would lose the individual values; a list keeps the detail.
+
+## 2D (nested) lists
+~~~
+results = [
+    ['B001', 'Ava', 65],
+    ['B002', 'Ben', 72],
+    ['B003', 'Cara', 58]
+]
+results[0][1]            # 'Ava'  -> results[row][column]
+
+for row in results:
+    print(row[0], row[1], row[2])
+~~~
+Reading a file into a 2D list (ties in with week 6):
+~~~
+results = []
+with open('grades.csv', encoding='utf-8') as file:
+    for line in file:
+        fields = line.strip().split(',')
+        results.append([fields[0], fields[1], float(fields[2])])
+~~~
+Finding the row with the lowest mark:
+~~~
+lowest = results[0]
+for row in results[1:]:
+    if row[2] < lowest[2]:
+        lowest = row
+~~~
+Precondition: the list is not empty.
+
+## Tuples
+~~~
+coordinates = (54.6, -5.9)
+single = (42,)             # the comma makes a one-item tuple
+~~~
+| Property | List | Tuple |
+|---|---|---|
+| Syntax | «[1, 2, 3]» | «(1, 2, 3)» |
+| Ordered and indexed | Yes | Yes |
+| Mutable | Yes | **No** |
+| Typical use | Changing collection | Fixed grouping |
+Convert with «list(t)» and «tuple(l)».
+
+## Lambda functions (self-study)
+A **lambda** is a small anonymous function: «lambda x, y: x + y» behaves like a «def» that returns «x + y».
+~~~
+lowest = min(results, key=lambda row: row[2])
+~~~
+«min(iterable, key=...)» applies the key function to each item, finds the smallest key, and returns the **original item**. Without a key, lists are compared lexicographically (first element first), so it would compare IDs, not marks.
+
+## List comprehensions (self-study)
+~~~
+vals = [expression for value in collection if condition]
+
+even_squares = [value ** 2 for value in range(1, 11) if value % 2 == 0]
+# [4, 16, 36, 64, 100]
+~~~
+Use the compact form only when it stays easy to read.
+`,
+  cards: [
+    ['What is a list?', 'An ordered, indexed, mutable collection of values written in square brackets.'],
+    ['Does "ordered" mean sorted?', 'No. It means each element keeps its position. The values need not be in ascending order.'],
+    ['What does mutable mean?', 'It can be changed after creation: elements replaced, added or removed.'],
+    ['How do you create an empty list?', '«scores = []»'],
+    ['What does «list(range(1, 10, 2))» give?', '«[1, 3, 5, 7, 9]»'],
+    ['What does «[0] * 5» give?', '«[0, 0, 0, 0, 0]». With a list on the left, * is the repetition operator.'],
+    ['Index of the first and last element?', 'First is 0. Last is «len(list) - 1», or -1.'],
+    ['What error do you get for «nums[10]» on a 4-item list?', '«IndexError: list index out of range»'],
+    ['When do you loop «for item in items» vs «for i in range(len(items))»?', 'By value when you only read each item. By index when you need the position or want to replace elements.'],
+    ['What does «days[2:4]» return?', 'A new list with the items at index 2 and 3. The stop index is excluded.'],
+    ['Indexing vs slicing: what does each return?', 'Indexing returns one element. Slicing returns a new list.'],
+    ['What does «values[::-1]» do?', 'Returns a reversed copy of the list.'],
+    ['Does slicing beyond the end raise an error?', 'No. Slice boundaries are clipped. Only indexing raises IndexError.'],
+    ['How do you test whether a value is in a list?', '«if value in my_list:»'],
+    ['What does «courses.index(\'Math\')» return?', 'The position of the first match. ValueError if it is not in the list.'],
+    ['«append()» vs «insert()»?', '«append(x)» adds to the end. «insert(i, x)» slots x in at position i.'],
+    ['«append([3, 4])» vs «extend([3, 4])» on «[1, 2]»?', 'append gives «[1, 2, [3, 4]]». extend gives «[1, 2, 3, 4]».'],
+    ['«remove()» vs «del» vs «pop()»?', '«remove(value)» deletes the first matching value. «del list[i]» deletes by position. «pop(i)» deletes by position and returns the item.'],
+    ['«sort()» vs «sorted()»?', '«list.sort()» sorts the list in place and returns None. «sorted(list)» returns a new sorted list and leaves the original alone.'],
+    ['What does «result = numbers.sort()» store in result?', '«None»'],
+    ['What is aliasing?', 'Two names referring to the same list object, e.g. after «alias = original». A change through one is seen through the other.'],
+    ['Two ways to copy a list?', '«original.copy()» or «original[:]»'],
+    ['What is a shallow copy?', 'A new outer list whose nested mutable items are still shared with the original.'],
+    ['What happens when a function changes a list passed to it?', 'The caller sees the change, because the function receives the same list object.'],
+    ['Name the three common list-processing patterns.', 'Accumulate (running total), count (how many meet a condition), filter (build a new list of those that do).'],
+    ['What does «if __name__ == \'__main__\':» do?', 'Runs «main()» only when the file is executed directly, not when it is imported as a module.'],
+    ['What is the parallel-list rule?', 'The same index must refer to the same thing (e.g. the same employee) in every list.'],
+    ['How do you read one cell of a 2D list?', '«results[row][column]», e.g. «results[0][1]».'],
+    ['What is a tuple?', 'An ordered, indexed, immutable sequence in round brackets, e.g. «(54.6, -5.9)».'],
+    ['How do you write a one-item tuple?', '«(42,)». The comma makes it a tuple.'],
+    ['List or tuple?', 'List for a changing collection. Tuple for a fixed grouping.'],
+    ['What is a lambda?', 'A small anonymous function, e.g. «lambda x, y: x + y».'],
+    ['What does «min(results, key=lambda row: row[2])» return?', 'The whole row whose third element is smallest.'],
+    ['General form of a list comprehension?', '«[expression for value in collection if condition]»'],
+  ],
+  mcq: [
+    ['What will this display?\n~~~\nnumbers = [1, 2, 3, 4, 5]\nnumbers[2] = 99\nprint(numbers)\n~~~', ['[1, 99, 3, 4, 5]', '[1, 2, 99, 4, 5]', '[1, 2, 3, 99, 5]', 'Error'], 1, 'Index 2 is the third element.'],
+    ['What will this display?\n~~~\nnumbers = list(range(1, 4))\nprint(numbers)\n~~~', ['[1, 2, 3, 4]', '[1, 2, 3]', '[0, 1, 2, 3]', '[1, 4]'], 1, 'range excludes the stop value.'],
+    ['What will this display?\n~~~\nnumbers = [1, 2, 3, 4, 5]\nprint(numbers[-2])\n~~~', ['2', '5', '4', 'Error'], 2, '-1 is the last item, -2 the one before.'],
+    ['What will this display?\n~~~\nnumbers1 = [1, 2, 3]\nnumbers2 = [10, 20, 30]\nnumbers2 += numbers1\nprint(numbers2)\n~~~', ['[11, 22, 33]', '[10, 20, 30, 1, 2, 3]', '[10, 20, 30, [1, 2, 3]]', '[1, 2, 3, 10, 20, 30]'], 1, '+= extends numbers2; numbers1 is unchanged.'],
+    ['Which word does NOT describe a Python list?', ['Ordered', 'Indexed', 'Immutable', 'Dynamic'], 2, 'Lists are mutable; tuples are immutable.'],
+    ['For a list of 4 items, the valid positive indexes are…', ['1 to 4', '0 to 4', '0 to 3', '1 to 3'], 2, '0 to len(list) - 1.'],
+    ['«days[2:3]» returns…', ['A string', 'A one-item list', 'Two items', 'An error'], 1, 'Slicing always returns a list.'],
+    ['Which removes an item by its value?', ['«del courses[0]»', '«courses.pop(0)»', '«courses.remove(\'History\')»', '«courses.clear()»'], 2, 'del and pop work by position.'],
+    ['After «a = [1, 2, 3]», «b = a», «b.append(4)», what is «a»?', ['[1, 2, 3]', '[1, 2, 3, 4]', '[4]', 'Error'], 1, 'b is an alias: both names refer to the same list.'],
+    ['Which makes an independent copy of «original»?', ['«copy = original»', '«copy = original[:]»', '«copy = original.sort()»', '«copy = [original]»'], 1, 'A full slice (or .copy()) makes a new list.'],
+    ['You want to add 1 to every element of a list. Which loop?', ['«for t in temps: t += 1»', '«for i in range(len(temps)): temps[i] += 1»', '«for i in temps: temps += 1»', '«while temps: temps += 1»'], 1, 'Replacing elements needs the index.'],
+    ['What does «values.append([3, 4])» do to «[1, 2]»?', ['[1, 2, 3, 4]', '[1, 2, [3, 4]]', '[[3, 4], 1, 2]', 'Error'], 1, 'append adds one item, here a nested list.'],
+    ['Which is a tuple?', ['«[1, 2]»', '«(1, 2)»', '«{1, 2}»', '«<1, 2>»'], 1, 'Round brackets.'],
+    ['«results = [[\'B001\', \'Ava\', 65], [\'B002\', \'Ben\', 72]]». What is «results[1][2]»?', ['65', '\'Ben\'', '72', '\'B002\''], 2, 'Row 1, column 2.'],
+    ['Why use «if term in courses:» before «courses.index(term)»?', ['It is faster', 'index() raises ValueError if the value is missing', 'index() returns -1 otherwise', 'It sorts the list'], 1, 'Guard index() when absence is possible.'],
+    ['Building a new list of scores of 70 or more is which pattern?', ['Accumulate', 'Count', 'Filter', 'Sort'], 2, 'Filter appends the matching items to a new list.'],
+    ['«[x * x for x in range(10) if not x % 2]» gives…', ['[1, 9, 25, 49, 81]', '[0, 4, 16, 36, 64]', '[0, 2, 4, 6, 8]', '[4, 16, 36, 64, 100]'], 1, 'Squares of the even numbers 0 to 8.'],
+    ['«print((lambda x, y: x + y)(4, 5))» prints…', ['9', '45', '(4, 5)', 'Error'], 0, 'The lambda adds its two arguments.'],
+  ],
+  blanks: [
+    'A list is ordered, indexed and {{mutable}}.',
+    'List indexes start at {{0|zero}}.',
+    'The last element of a list is at index {{-1}}.',
+    '«{{len}}(temperatures)» returns the number of elements.',
+    'To add an item to the end of a list use «.{{append}}()».',
+    'To put an item in at a given position use «.{{insert}}()».',
+    '«courses.{{remove}}(\'History\')» deletes the first matching value.',
+    '«{{del}} courses[0]» deletes the element at a position.',
+    '«numbers.sort()» returns {{None}}.',
+    '«{{sorted}}(numbers)» returns a new sorted list.',
+    'Use the keyword {{in}} to test whether a value exists in a list.',
+    'When two names refer to the same list it is called {{aliasing}}.',
+    '«.copy()» makes a {{shallow}} copy.',
+    'Indexing past the end of a list raises an {{IndexError}}.',
+    'A tuple is like a list but {{immutable}}.',
+    'A 2D list cell is read with «results[{{row}}][{{column|col}}]».',
+    'The {{lambda}} keyword creates a small anonymous function.',
+  ],
+  exercises: [
+    {
+      title: 'Search for a product (Try it out 1)',
+      task: 'Given «prod_nums = [\'V475\', \'F987\', \'Q143\', \'R688\']», ask the user for a product number and say whether it was found in the list.',
+      solution: `~~~
+def main():
+    prod_nums = ['V475', 'F987', 'Q143', 'R688']
+    search = input('Enter a product number: ')
+    if search in prod_nums:
+        print(search, 'was found in the list.')
+    else:
+        print(search, 'was not found in the list.')
+
+main()
+~~~
+The search is case sensitive. Use «search.upper()» to accept «v475».`
+    },
+    {
+      title: 'Daily sales (worked example)',
+      task: 'Megan wants to record sales for 5 days. Use a constant «NUM_DAYS», create a list of five zeros, fill it with a loop, then print each value as money and the total.',
+      solution: `~~~
+NUM_DAYS = 5
+
+def main():
+    sales = [0] * NUM_DAYS
+    print('Enter the sales for each day.')
+    for index in range(NUM_DAYS):
+        sales[index] = float(input(f'Day #{index + 1}: '))
+    print('Here are the values you entered:')
+    for sale in sales:
+        print(f'£{sale:,.2f}')
+    print(f'Total: £{sum(sales):,.2f}')
+
+if __name__ == '__main__':
+    main()
+~~~
+The lecture version uses a «while» loop with «index += 1»; the «for» loop does the same thing.`
+    },
+    {
+      title: 'Average gross pay (Try it out 2)',
+      task: 'Extend the staff costs program: store hours for 6 employees, read one pay rate, print each gross pay, then tally the pay and print the average gross pay.',
+      solution: `~~~
+NUM_EMPLOYEES = 6
+
+def main():
+    hours = [0] * NUM_EMPLOYEES
+    for index in range(NUM_EMPLOYEES):
+        hours[index] = float(input(f'Enter the hours worked by employee {index + 1}: '))
+    pay_rate = float(input('Enter the hourly pay rate: '))
+
+    total_pay = 0.0
+    for index in range(NUM_EMPLOYEES):
+        gross_pay = hours[index] * pay_rate
+        total_pay += gross_pay                                   # Q1 tally
+        print(f'Gross pay for employee {index + 1}: £{gross_pay:,.2f}')
+
+    average = total_pay / len(hours)                             # Q2 average
+    print(f'The average gross pay is £{average:,.2f}')           # Q3 print
+
+if __name__ == '__main__':
+    main()
+~~~
+Watch out: the posted answer slide tallies into «total_amount» but then divides «total_pay», and its print line is left over from exercise 1. The version above is the working one.`
+    },
+    {
+      title: 'Predict the output: sort, alias and copy',
+      task: 'Without running it, write down the five lines printed.\n~~~\na = [3, 1, 2]\nb = a\nc = a[:]\nr = a.sort()\nb.append(9)\nprint(a)\nprint(b)\nprint(c)\nprint(r)\nprint(sorted(c)[-1])\n~~~',
+      solution: `~~~
+[1, 2, 3, 9]
+[1, 2, 3, 9]
+[3, 1, 2]
+None
+3
+~~~
+«b» is an alias of «a», so sorting and appending show through both names. «c» is an independent copy taken before the sort. «sort()» returns None.`
+    },
+    {
+      title: 'Actor grades from a file (worked example)',
+      task: '«actor_grades.txt» holds lines like «B001, James Bond, 45» (a first line starting with # is a comment). Read it into a 2D list, print each record with « -> » between the fields, print the combined and average score, and print the record with the lowest mark.',
+      solution: `~~~
+def read_file(filename):
+    records = []
+    infile = open(filename)
+    for row in infile:
+        if not row.startswith('#') and row.strip():
+            records.append(row.rstrip('\\n').split(', '))
+    infile.close()
+    return records
+
+def print_summary(records):
+    total_score = 0
+    for record in records:
+        print(record[0], record[1], record[2], sep=' -> ')
+        total_score += float(record[2])
+    print(f'\\nCombined Scores: {total_score:.2f}')
+    print(f'Average Score: {total_score / len(records):.2f}')
+
+def minimum(records):
+    lowest = records[0]
+    for record in records:
+        if float(record[2]) < float(lowest[2]):
+            lowest = record
+    return lowest
+
+def main():
+    actor_grade_list = read_file('actor_grades.txt')
+    print_summary(actor_grade_list)
+    print(minimum(actor_grade_list))
+    # or: min(actor_grade_list, key=lambda x: float(x[2]))
+
+main()
+~~~
+Two fixes to the slide version: it starts with «minimum = float(act_g_lst[0])», which would crash because a row is a list (it should be «act_g_lst[0]»), and it uses a global list where passing the list in is cleaner. Marks are strings from the file, so convert with «float()» before comparing: as text, «'20'» is not less than «'100'».`
+    },
+    {
+      title: 'Search by surname (Try it out 3)',
+      task: 'Change the data file to «id, first name, surname, year, mark» (e.g. «B001, James, Bond, 1, 45»). Update the printing, then ask the user for a surname and print every matching record, or a message if there is none.',
+      solution: `~~~
+def read_file(filename):
+    records = []
+    with open(filename) as infile:
+        for row in infile:
+            if not row.startswith('#') and row.strip():
+                records.append(row.strip().split(', '))
+    return records
+
+def print_summary(records):
+    for student_id, first, surname, year, mark in records:
+        print(student_id, first, surname, 'Year ' + year, mark, sep=' -> ')
+
+def search_surname(records, surname):
+    matches = []
+    for record in records:
+        if record[2].lower() == surname.lower():
+            matches.append(record)
+    return matches
+
+def main():
+    records = read_file('actor_grades.txt')
+    print_summary(records)
+    surname = input('Enter a surname to search for: ')
+    matches = search_surname(records, surname)
+    if matches:
+        for match in matches:
+            print('Found:', match)
+    else:
+        print('No student with that surname was found.')
+
+main()
+~~~
+Two slips in the posted «actor_grades_sol.py»: its search uses a «for ... else», and without a «break» the else always runs, so it prints "Search unsuccessful" even after a match. Its «my_minimum» compares the marks as strings, so «'100'» would count as lower than «'20'»; convert with «float()» first. «search_surname» is the filter pattern. As a comprehension: «[r for r in records if r[2].lower() == surname.lower()]».`
+    },
+    {
+      title: 'Statistics until a sentinel (advanced practice)',
+      task: 'Collect numbers between 0 and 100 until the user types «done». Reject non-numeric and out-of-range input. Report the count, minimum, maximum, mean and median, and print a new list of the values above the mean in their original order.',
+      solution: `~~~
+def collect_values():
+    values = []
+    while True:
+        text = input("Enter a value 0-100 (or 'done'): ")
+        if text.lower() == 'done':
+            return values
+        try:
+            value = float(text)
+        except ValueError:
+            print('That is not a number.')
+            continue
+        if 0 <= value <= 100:
+            values.append(value)
+        else:
+            print('Out of range.')
+
+def median(values):
+    ordered = sorted(values)          # new list: the original order is kept
+    middle = len(ordered) // 2
+    if len(ordered) % 2 == 1:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2
+
+def main():
+    values = collect_values()
+    if not values:
+        print('No values entered.')
+        return
+    mean = sum(values) / len(values)
+    print('Count:', len(values))
+    print('Min:', min(values), 'Max:', max(values))
+    print(f'Mean: {mean:.2f}  Median: {median(values):.2f}')
+    print('Above the mean:', [v for v in values if v > mean])
+
+if __name__ == '__main__':
+    main()
+~~~
+«sorted()» is used instead of «.sort()» so the caller's list is not changed.`
+    },
+    {
+      title: 'Rainfall statistics (Lab 7, task 1)',
+      task: 'Let the user enter the rainfall for each of the 12 months into a list. Display the total for the year, the average monthly rainfall, and the months with the highest and lowest rainfall.',
+      solution: `~~~
+MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+          'August', 'September', 'October', 'November', 'December']
+
+def main():
+    month_rain = [0.0] * 12
+    for i in range(12):
+        month_rain[i] = float(input('Enter the rainfall for ' + MONTHS[i] + ': '))
+
+    total = sum(month_rain)
+    average = total / len(month_rain)
+    highest = max(month_rain)
+    lowest = min(month_rain)
+
+    print(f'Total rainfall: {total:.2f}')
+    print(f'Average rainfall: {average:.2f}')
+    print('Highest rainfall:', MONTHS[month_rain.index(highest)])
+    print('Lowest rainfall:', MONTHS[month_rain.index(lowest)])
+
+main()
+~~~
+Two **parallel lists**: the same index means the same month in both. «index()» returns the first match, so if two months tie, the earlier one is reported.`
+    },
+    {
+      title: 'Validate a charge account (Lab 7, task 2)',
+      task: '«charge_accounts.txt» holds one seven-digit account number per line. Read the file into a list, ask the user for an account number and say whether it is valid. Handle a missing file.',
+      solution: `~~~
+def read_accounts(filename):
+    accounts = []
+    input_file = open(filename, 'r')
+    for each_row in input_file:
+        accounts.append(each_row.rstrip('\\n'))
+    input_file.close()
+    return accounts
+
+def main():
+    try:
+        accounts = read_accounts('charge_accounts.txt')
+    except FileNotFoundError:
+        print('The file could not be found.')
+        return
+    test_account = input('Enter the account number to be validated: ')
+    if test_account in accounts:
+        print('Account number', test_account, 'is valid.')
+    else:
+        print('Account number', test_account, 'is not valid.')
+
+main()
+~~~
+The numbers stay as strings on both sides, so no conversion is needed. The posted solution never closes the file; this version does.`
+    },
+    {
+      title: 'Remove the extremes (Lab 7, task 3)',
+      task: 'Write a function that takes a list of values and a non-negative integer «n», and returns a **new copy** of the list with the «n» largest and «n» smallest values removed. The order of the result does not matter.',
+      solution: `~~~
+def remove_extremes(values, n):
+    ordered = sorted(values)              # new list: the original is untouched
+    return ordered[n:len(ordered) - n]
+
+def main():
+    data = [1, 2, 3, 45, 45, 57, 67, 78, 56, 45, 6, 23, 1, 3345, 23, 13, 423, 5, 56688]
+    print(remove_extremes(data, 3))
+    print(data)                           # unchanged
+
+main()
+~~~
+Output: «[3, 5, 6, 13, 23, 23, 45, 45, 45, 56, 57, 67, 78]». Two things to notice in the posted solution: it names its variable «list», which hides Python's built-in «list()», and it calls «.sort()» on the original, so it changes the caller's data instead of working on a copy. Writing «len(ordered) - n» rather than «-n» keeps it correct when «n» is 0.`
+    },
+    {
+      title: 'Format a list in English (Lab 7, task 4)',
+      task: 'Write a function that takes a list of strings and returns one string in the English style: «Car», «Car and boat», «Car, boat and bikes», «Car, boat, bike and plane». The main program reads items until the user types «end».',
+      solution: `~~~
+def format_list(items):
+    if len(items) == 0:
+        return ''
+    if len(items) == 1:
+        return items[0]
+    return ', '.join(items[:-1]) + ' and ' + items[-1]
+
+def main():
+    items = []
+    word = input("Add a word to the list (or 'end'): ")
+    while word != 'end':
+        items.append(word)
+        word = input("Add a word to the list (or 'end'): ")
+    print(format_list(items))
+
+main()
+~~~
+«', '.join(...)» glues the items together with a comma between them. The posted solution builds the string in a loop, which also works, but it crashes with an IndexError if the user types «end» straight away (it reads «string_list[0]» of an empty list), and it prints instead of returning the string as the task asks.`
+    },
+    {
+      title: 'Long landmark names (Lab 7, task 7)',
+      task: 'Read «landmarks.txt» into a list, keep the landmarks whose names are longer than 15 characters (including spaces), and write them to «landmarks_extracted.txt».',
+      solution: `~~~
+def main():
+    try:
+        with open('landmarks.txt', 'r') as file:
+            long_landmarks = []
+            for line in file:
+                landmark = line.strip()
+                if len(landmark) > 15:
+                    long_landmarks.append(landmark)
+    except FileNotFoundError:
+        print('The file landmarks.txt was not found.')
+        return
+
+    with open('landmarks_extracted.txt', 'w') as output_file:
+        for landmark in long_landmarks:
+            output_file.write(landmark + '\\n')
+    print(len(long_landmarks), 'landmarks written to landmarks_extracted.txt.')
+
+main()
+~~~
+This is the **filter** pattern again. «strip()» matters: without it the newline would count as a character.`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py9', week: 7, title: 'Clean and defensive coding',
+  summary: 'Guest lecture (Nidhi Kumari, Allstate NI): the five clean code rules and defensive coding with the N-ZOMBIES checklist.',
+  notes: `
+## Clean code
+"Code is read more often than it is written." (Robert C. Martin)
+
+Clean code is not about making the **computer** understand your code. It is about making **humans** understand it, including your future self. Clean code = **clarity, simplicity and purpose**.
+
+### Why it matters
+- Debugging is faster
+- Teamwork is smoother
+- Easier to test and improve
+- Future you will thank you
+
+## The five rules
+| # | Rule | In short |
+|---|---|---|
+| 1 | **Meaningful names** | Names should tell a story (variables, functions, parameters, Booleans like «is_valid») |
+| 2 | **Small functions** | One function = one job |
+| 3 | **Don't Repeat Yourself (DRY)** | Duplication = bugs waiting to happen |
+| 4 | **Comment why, not what** | Explain intent, not the obvious |
+| 5 | **Consistency beats cleverness** | Readable beats clever every time |
+
+~~~
+# Hard to read
+def c(l):
+    t = 0
+    for i in l:
+        t += i
+    return t / len(l)
+
+# Same logic, different experience
+def calculate_average(scores):
+    total = 0
+    for score in scores:
+        total += score
+    return total / len(scores)
+~~~
+(Illustration in the spirit of the lecture's before-and-after slides.) Python's style guide is **PEP 8**.
+
+## Defensive coding
+An approach that **anticipates and handles potential errors or unexpected situations before they cause program failures**.
+
+### N-ZOMBIES checklist
+| Letter | Meaning | What to check |
+|---|---|---|
+| **N** | Null | Check for «None» or uninitialised inputs to avoid crashes |
+| **Z** | Zero | Handle empty data and zero values: division by zero, empty loops |
+| **O** | One | The minimal valid input. Off-by-one bugs often appear with one item |
+| **M** | Many / more complex | Does it still work for large or complex inputs? |
+| **B** | Boundary behaviours | Validate min/max limits; prevent invalid values and overflows |
+| **I** | Interface definition | Inputs and outputs are the expected types and formats |
+| **E** | Exercise exceptional behaviour | Anticipate run-time exceptions and handle them gracefully |
+| **S** | Simple scenarios / solutions | Keep the "happy path" simple; don't overcomplicate |
+
+### Example: an insurance premium function
+Problems the lecture found in a naive premium calculation:
+- «age» or «coverage» could be «None» and crash it
+- negative age, coverage or discount is unrealistic
+- non-numeric inputs cause a TypeError
+- the discount could exceed the premium, giving a negative premium
+- no type or interface validation
+
+~~~
+def calculate_premium(age, coverage, discounts):
+    if age is None or coverage is None:                      # N
+        raise ValueError('age and coverage are required')
+    if not isinstance(age, (int, float)) or not isinstance(coverage, (int, float)):
+        raise TypeError('age and coverage must be numbers')  # I
+    if not 18 <= age <= 100:                                 # B
+        raise ValueError('age must be between 18 and 100')
+    if coverage <= 0:                                        # Z
+        raise ValueError('coverage must be more than zero')
+    premium = coverage * 0.05 + age * 2                      # S
+    total_discount = sum(discounts or [])                    # O, M
+    return max(premium - total_discount, 0)                  # E
+~~~
+(The formula is made up for illustration; the checks are the point.)
+`,
+  cards: [
+    ['Who is clean code written for?', 'Humans, including your future self. Computers don\'t care about names or comments.'],
+    ['Clean code = ?', 'Clarity, simplicity and purpose.'],
+    ['Four reasons clean code matters?', 'Faster debugging, smoother teamwork, easier to test and improve, future you will thank you.'],
+    ['Clean code rule 1?', 'Meaningful names: names should tell a story.'],
+    ['Clean code rule 2?', 'Small functions: one function = one job.'],
+    ['Clean code rule 3?', 'Don\'t Repeat Yourself (DRY): duplication = bugs waiting to happen.'],
+    ['Clean code rule 4?', 'Comment why, not what: explain intent, not the obvious.'],
+    ['Clean code rule 5?', 'Consistency beats cleverness: readable beats clever every time.'],
+    ['Who said "Code is read more often than it is written"?', 'Robert C. Martin, author of Clean Code.'],
+    ['What is defensive coding?', 'Anticipating and handling potential errors or unexpected situations before they cause program failures.'],
+    ['What does N-ZOMBIES stand for?', 'Null, Zero, One, Many (more complex), Boundary behaviours, Interface definition, Exercise exceptional behaviour, Simple scenarios / solutions.'],
+    ['N-ZOMBIES: what is the N check?', 'Null: check for None or uninitialised inputs.'],
+    ['N-ZOMBIES: what is the Z check?', 'Zero: handle empty data structures and zero values (division by zero, empty iterations).'],
+    ['N-ZOMBIES: what is the O check?', 'One: handle the minimal valid input; off-by-one bugs appear with a single item.'],
+    ['N-ZOMBIES: what is the B check?', 'Boundary: validate minimum, maximum and limit conditions.'],
+    ['N-ZOMBIES: what is the I check?', 'Interface: inputs and outputs are of the expected types and formats.'],
+    ['N-ZOMBIES: what is the E check?', 'Exercise exceptional behaviour: anticipate run-time exceptions and handle them gracefully.'],
+    ['N-ZOMBIES: what is the S check?', 'Simple scenarios: keep the "happy path" simple and efficient.'],
+    ['What is PEP 8?', 'The official style guide for Python code.'],
+  ],
+  mcq: [
+    ['Clean code is mainly about…', ['Making code run faster', 'Making humans understand the code', 'Using fewer lines', 'Pleasing the interpreter'], 1, 'Computers don\'t care about naming or comments.'],
+    ['"One function = one job" is which rule?', ['Meaningful names', 'Small functions', 'DRY', 'Comment why, not what'], 1, 'Rule 2.'],
+    ['Which comment follows "comment why, not what"?', ['«# add 1 to i»', '«# loop through the list»', '«# skip the header row because it has no marks»', '«# print the total»'], 2, 'It explains intent, not the obvious.'],
+    ['"Duplication = bugs waiting to happen" describes…', ['DRY', 'N-ZOMBIES', 'PEP 8', 'Boundary testing'], 0, 'Don\'t Repeat Yourself.'],
+    ['Which is the best variable name for a customer\'s age?', ['«a»', '«x1»', '«customer_age»', '«data»'], 2, 'Names should tell a story.'],
+    ['In N-ZOMBIES, B stands for…', ['Bugs', 'Boundary behaviours', 'Booleans', 'Breakpoints'], 1, 'Validate min/max and limit conditions.'],
+    ['Checking that a list is not empty before dividing by its length is which check?', ['Null', 'Zero', 'Interface', 'Many'], 1, 'Zero covers empty structures and zero values.'],
+    ['Checking that «age» is a number, not a string, is which check?', ['Interface', 'One', 'Simple', 'Boundary'], 0, 'Interface: expected types and formats.'],
+    ['Off-by-one bugs with a single item are covered by…', ['N', 'Z', 'O', 'M'], 2, 'One: the minimal valid input.'],
+    ['Defensive coding means…', ['Hiding errors from the user', 'Anticipating and handling problems before they cause failures', 'Writing code only you can read', 'Avoiding functions'], 1, 'Anticipate, then handle.'],
+    ['A discount larger than the premium should be handled so that…', ['The premium goes negative', 'The program crashes', 'The premium never drops below zero', 'The discount is doubled'], 2, 'The lecture\'s E fix: prevent the discount exceeding the premium.'],
+    ['"Readable beats clever every time" belongs to which rule?', ['Small functions', 'Consistency beats cleverness', 'Meaningful names', 'DRY'], 1, 'Rule 5.'],
+  ],
+  blanks: [
+    'Code is {{read}} more often than it is written.',
+    'Clean code = clarity, {{simplicity}} and purpose.',
+    'Rule 1: {{meaningful}} names.',
+    'Rule 2: one function = one {{job}}.',
+    'DRY stands for Don\'t {{Repeat}} Yourself.',
+    'Rule 4: comment {{why}}, not what.',
+    'Rule 5: {{consistency}} beats cleverness.',
+    'In N-ZOMBIES, N stands for {{Null}} and Z for {{Zero}}.',
+    'In N-ZOMBIES, B stands for {{Boundary}} behaviours and I for {{Interface}} definition.',
+    'Python\'s official style guide is PEP {{8}}.',
+  ],
+  exercises: [
+    {
+      title: 'Mini refactor challenge',
+      task: 'What would you fix here? Rewrite it using the five clean code rules.\n~~~\ndef f(a, b):\n    # multiply a and b\n    x = a * b\n    if x > 100:\n        x = x - x * 0.1\n    print("Total", x)\n    y = a * b\n    if y > 100:\n        y = y - y * 0.1\n    return y\n~~~',
+      solution: `~~~
+DISCOUNT_THRESHOLD = 100
+DISCOUNT_RATE = 0.1
+
+def calculate_total(price, quantity):
+    total = price * quantity
+    # Large orders earn a discount to encourage bulk buying
+    if total > DISCOUNT_THRESHOLD:
+        total -= total * DISCOUNT_RATE
+    return total
+
+def main():
+    total = calculate_total(12.50, 10)
+    print(f'Total: £{total:.2f}')
+
+main()
+~~~
+- **Names**: «f», «a», «b», «x» told no story.
+- **Small functions**: calculating and printing were mixed; now the function has one job.
+- **DRY**: the calculation appeared twice.
+- **Comment why**: "multiply a and b" repeated the code; the new comment gives the reason.
+- Magic numbers became named constants.`
+    },
+    {
+      title: 'Apply N-ZOMBIES to an average function',
+      task: 'Make this defensive. Go through each N-ZOMBIES letter and say what you checked.\n~~~\ndef average(marks):\n    return sum(marks) / len(marks)\n~~~',
+      solution: `~~~
+def average(marks):
+    if marks is None:                                   # N: null
+        raise ValueError('marks is required')
+    if len(marks) == 0:                                 # Z: empty list
+        return 0.0
+    total = 0
+    for mark in marks:                                  # O and M: one or many
+        if not isinstance(mark, (int, float)):          # I: interface
+            raise TypeError('every mark must be a number')
+        if not 0 <= mark <= 100:                        # B: boundaries
+            raise ValueError('marks must be between 0 and 100')
+        total += mark
+    return total / len(marks)                           # S: simple happy path
+
+def main():
+    try:                                                # E: exceptional behaviour
+        print(average([65, 72, 58]))
+        print(average([]))
+        print(average([50, 'abc']))
+    except (ValueError, TypeError) as error:
+        print('Could not calculate the average:', error)
+
+main()
+~~~
+Test it with None, an empty list, one mark, many marks, 0 and 100, 101, and a string.`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py10', week: 8, title: 'Dictionaries and sets',
+  summary: 'Key-value mappings: creating, looking up, get(), adding, updating, deleting and iterating; the counting pattern; sets and set algebra; saving objects with pickle.',
+  notes: `
+## Why dictionaries
+Lists answer **"where?"** (a position). Dictionaries answer **"which key?"**.
+~~~
+students = ['Ava', 'Ben', 'Cara']
+print(students[1])                 # by position
+
+students = {'B001': 'Ava', 'B002': 'Ben', 'B003': 'Cara'}
+print(students['B002'])            # by meaningful key
+~~~
+Typical uses: registration number to name, username to account, product code to price, setting to value.
+
+## The model
+~~~
+dictionary = {key1: val1, key2: val2}
+
+student = {
+    'name': 'Ava',
+    'age': 21,
+    'courses': ['Math', 'CompSci']
+}
+~~~
+A dictionary is a **mutable mapping from unique keys to values**.
+- **Keys** must be unique and **hashable** (immutable: strings, numbers, tuples; not lists).
+- **Values** can be any object, of mixed types.
+- Order follows insertion order, but you retrieve by key, not by position.
+- A repeated key overwrites: «{'A': 1, 'A': 2}» becomes «{'A': 2}».
+
+## Creating
+~~~
+student_ids = {'Ava': 'B001', 'Ben': 'B002'}
+register = {}                                   # empty DICTIONARY (not a set)
+settings = dict(theme='dark', autosave=True)
+~~~
+
+## Looking up
+~~~
+students = {'Ava': 'B001', 'Ben': 'B002'}
+students['Ava']                    # 'B001'
+students['Peter']                  # KeyError
+
+'Ava' in students                  # True   (in tests KEYS)
+'B001' in students                 # False
+'B001' in students.values()        # True
+
+students.get('Peter')              # None, no error
+students.get('Peter', 'Not found') # your default
+~~~
+- Use **[]** when a missing key is exceptional (a bug).
+- Use **get()** when a missing key is expected.
+- Guard with «if name in students:» before using [].
+
+## Adding, updating, deleting
+~~~
+students['Cara'] = 'B003'     # new key: adds
+students['Ava'] = 'B010'      # existing key: updates
+~~~
+The same syntax does both; it depends on whether the key already exists.
+| Code | Effect |
+|---|---|
+| «del students['Ben']» | Remove; KeyError if missing |
+| «removed = students.pop('Ben')» | Remove and return the value |
+| «students.pop('Ben', None)» | Safe when the key may be absent |
+| «students.clear()» | Remove every entry |
+| «len(students)» | Number of key-value pairs |
+Others on the cheatsheet: «popitem()» removes the most recently inserted pair; «update()» and «|» merge dictionaries.
+
+## Iterating
+~~~
+for key in register:                      # keys
+    print(key)
+for value in register.values():           # values
+    print(value)
+for key, value in register.items():       # pairs (tuples, unpacked)
+    print(key, value)
+~~~
+
+## Building one as you go
+~~~
+register = {}
+for _ in range(4):
+    name = input('Student name: ').strip()
+    age = int(input('Student age: '))
+    register[name] = age
+print('Students:', len(register))
+~~~
+A repeated name overwrites the earlier age, so four inputs do not guarantee four entries.
+~~~
+planet_to_initial = {}
+for planet in ['Mercury', 'Venus', 'Earth']:
+    planet_to_initial[planet] = planet[0]
+# {'Mercury': 'M', 'Venus': 'V', 'Earth': 'E'}
+~~~
+
+## The counting pattern
+The key is the item; the value is how many times it has been seen.
+~~~
+def tally(items):
+    counts = {}
+    for item in items:
+        counts[item] = counts.get(item, 0) + 1
+    return counts
+
+print(tally(['Ava', 'Ben', 'Ava', 'Cara', 'Ben', 'Ava']))
+# {'Ava': 3, 'Ben': 2, 'Cara': 1}
+~~~
+The longer form does the same job:
+~~~
+if staff in name_dict:
+    name_dict[staff] += 1
+else:
+    name_dict[staff] = 1
+~~~
+
+### Worked example: anagram detector
+Two words are anagrams if their letter tallies are equal.
+~~~
+def character_tally(text):
+    counts = {}
+    for char in text.lower():
+        if char.isalpha():
+            counts[char] = counts.get(char, 0) + 1
+    return counts
+
+first = input('First word: ')
+second = input('Second word: ')
+print(character_tally(first) == character_tally(second))
+~~~
+Design decisions: case sensitivity, spaces and punctuation, words or phrases.
+
+### Values can be lists
+~~~
+actor_dictionary = {'Daniel Craig': ['Casino Royale', 'Skyfall', 'Spectre'],
+                    'Rowan Atkinson': ['Mr Bean', 'Johnny English']}
+for key in actor_dictionary:
+    print(key, len(actor_dictionary[key]))     # number of films each
+~~~
+
+## Sets
+A set is an **unordered collection of distinct, hashable elements**.
+~~~
+modules = {'COM161', 'COM162', 'COM161'}
+print(modules)                 # {'COM161', 'COM162'}  duplicates collapse
+~~~
+- **Distinct**: no duplicates.
+- **Unordered**: no indexing («s[0]» is invalid). Never rely on the printed order.
+- **Mutable**: members can be added or removed.
+~~~
+subjects = set(['Math', 'Physics', 'Math'])    # {'Math', 'Physics'}
+letters = set('Hello')                         # {'H', 'e', 'l', 'o'}
+words = {'Hello'}                              # one element
+empty = set()                                  # {} would be a dictionary
+~~~
+«len()», «in» and «not in» work as usual. If position and duplicates matter, use a list.
+
+### Set algebra
+| Operation | Symbol | Meaning |
+|---|---|---|
+| Union | «a | b» | in either |
+| Intersection | «a & b» | in both |
+| Difference | «a - b» | in the left but not the right (directional) |
+| Symmetric difference | «a ^ b» | in exactly one |
+| Subset | «a <= b» / «a.issubset(b)» | everything in a is in b |
+| Superset | «a >= b» / «a.issuperset(b)» | a contains everything in b |
+~~~
+required = {'flour', 'milk', 'eggs', 'butter'}
+have = {'milk', 'eggs', 'salt'}
+required - have      # {'flour', 'butter'}          what is missing
+have - required      # {'salt'}                     what is extra
+required ^ have      # {'flour', 'butter', 'salt'}  not shared
+required & have      # {'milk', 'eggs'}
+~~~
+
+### Changing a set
+~~~
+items = {'A', 'B'}
+items.add('C')                 # one element
+items.update(['D', 'E'])       # each element of an iterable
+items.discard('X')             # no error if absent
+items.remove('X')              # KeyError if absent
+item = items.pop()             # removes an ARBITRARY member
+~~~
+
+## Saving objects with pickle
+**Serialisation** converts an object (dictionary, list…) into bytes or text so it can be stored or sent; **deserialisation** rebuilds it.
+~~~
+import pickle
+
+students = {'Ava': 21, 'Ben': 22}
+with open('students.pkl', 'wb') as file:      # wb = write binary
+    pickle.dump(students, file)
+
+with open('students.pkl', 'rb') as file:      # rb = read binary
+    loaded = pickle.load(file)
+print(loaded == students)                     # True
+~~~
+**Never unpickle data from an untrusted source.**
+| Format | Good for |
+|---|---|
+| **Pickle** | Python only, rich objects, trusted data only |
+| **JSON** | Human-readable, works across languages, limited types |
+| **CSV** | Tabular text, simple interchange |
+
+## Choosing a structure
+- **Dictionary**: which value belongs to this key?
+- **Set**: which distinct items exist or overlap?
+- **List**: order, position and duplicates matter.
+`,
+  cards: [
+    ['What is a dictionary?', 'A mutable mapping from unique keys to values, written «{key: value}».'],
+    ['Lists answer "where?". What do dictionaries answer?', '"Which key?" You look values up by a meaningful key, not a position.'],
+    ['What can be a dictionary key?', 'Anything hashable (immutable): strings, numbers, tuples. Not lists.'],
+    ['What happens with a repeated key, «{\'A\': 1, \'A\': 2}»?', 'The later value overwrites: «{\'A\': 2}».'],
+    ['What does «{}» create?', 'An empty dictionary. Use «set()» for an empty set.'],
+    ['What happens with «d[\'missing\']»?', 'A «KeyError».'],
+    ['What does «d.get(key)» return if the key is missing?', '«None», or the default you supply: «d.get(key, 0)».'],
+    ['When use [] and when get()?', '[] when a missing key is exceptional; get() when a missing key is expected.'],
+    ['What does «in» test on a dictionary?', 'The keys. Use «x in d.values()» to search the values.'],
+    ['How do you add or update an entry?', '«d[key] = value». It adds if the key is new, replaces if it exists.'],
+    ['Four ways to delete from a dictionary?', '«del d[key]», «d.pop(key)» (returns the value), «d.pop(key, default)» (safe), «d.clear()».'],
+    ['What does «len(d)» give for a dictionary?', 'The number of key-value pairs.'],
+    ['How do you loop over keys and values together?', '«for key, value in d.items():»'],
+    ['What does «d.items()» yield?', 'Two-element tuples (key, value) that can be unpacked.'],
+    ['Write the one-line counting pattern.', '«counts[item] = counts.get(item, 0) + 1»'],
+    ['How can you tell if two words are anagrams using dictionaries?', 'Tally the letters of each word into a dictionary and compare the two dictionaries with «==».'],
+    ['What does «popitem()» do?', 'Removes and returns the most recently inserted key-value pair.'],
+    ['What is a set?', 'An unordered collection of distinct, hashable elements.'],
+    ['Can you index a set?', 'No. Sets are unordered, so «s[0]» is invalid.'],
+    ['What does «set(\'Hello\')» give?', '«{\'H\', \'e\', \'l\', \'o\'}»: it iterates over the characters and removes duplicates.'],
+    ['Union, intersection, difference, symmetric difference symbols?', '«|», «&», «-», «^»'],
+    ['Is set difference symmetric?', 'No. «A - B» is generally not equal to «B - A».'],
+    ['What does «a ^ b» give?', 'Items in exactly one of the sets.'],
+    ['What does «a <= b» mean for sets?', 'a is a subset of b: every element of a is in b.'],
+    ['«add()» vs «update()» on a set?', '«add(x)» adds one element. «update(iterable)» adds each element of the iterable.'],
+    ['«discard()» vs «remove()» on a set?', '«discard(x)» ignores a missing element. «remove(x)» raises KeyError.'],
+    ['What does «pop()» do on a set?', 'Removes and returns an arbitrary member. Sets have no "last" item.'],
+    ['What is serialisation?', 'Converting an object into bytes or text so it can be stored or sent. Deserialisation rebuilds it.'],
+    ['Which file modes does pickle need?', '«\'wb\'» to write and «\'rb\'» to read (binary).'],
+    ['Which functions save and load with pickle?', '«pickle.dump(obj, file)» and «pickle.load(file)».'],
+    ['Pickle\'s safety rule?', 'Never unpickle data from an untrusted or tampered source.'],
+    ['Pickle vs JSON vs CSV?', 'Pickle: Python only, rich objects, trusted data. JSON: human-readable and works across languages. CSV: tabular text.'],
+  ],
+  mcq: [
+    ['Given «data = {\'A\': 10, \'B\': 20}», what is «data.get(\'C\', 0)»?', ['None', '0', 'KeyError', '20'], 1, 'get returns the default when the key is absent.'],
+    ['Given «data = {\'A\': 10, \'B\': 20}», after «data[\'A\'] = 99» what is «len(data)»?', ['1', '2', '3', '99'], 1, 'Updating a value does not add a key.'],
+    ['Given «data = {\'A\': 10, \'B\': 20}», what is «\'C\' in data»?', ['True', 'False', 'KeyError', 'None'], 1, 'in tests the keys.'],
+    ['«students = {\'Ava\': \'B001\'}». What is «\'B001\' in students»?', ['True', 'False', 'KeyError', '\'Ava\''], 1, 'in checks keys, not values.'],
+    ['Which cannot be a dictionary key?', ['«\'name\'»', '«42»', '«(1, 2)»', '«[1, 2]»'], 3, 'Lists are mutable, so not hashable.'],
+    ['«{}» creates…', ['An empty set', 'An empty dictionary', 'An empty list', 'An empty tuple'], 1, 'Use set() for an empty set.'],
+    ['What does «students[\'Peter\']» do when Peter is not a key?', ['Returns None', 'Returns an empty string', 'Raises KeyError', 'Adds Peter'], 2, 'Use get() or check with in.'],
+    ['Which loop gives both keys and values?', ['«for k, v in d:»', '«for k, v in d.items():»', '«for k, v in d.values():»', '«for k, v in d.keys():»'], 1, 'items() yields (key, value) tuples.'],
+    ['What does this print?\n~~~\ncounts = {}\nfor ch in \'hello\':\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts[\'l\'])\n~~~', ['1', '2', '0', 'KeyError'], 1, 'The letter l appears twice.'],
+    ['«modules = {\'COM161\', \'COM162\', \'COM161\'}». What is «len(modules)»?', ['3', '2', '1', 'Error'], 1, 'Duplicates collapse.'],
+    ['With «a = {1, 2, 3}» and «b = {3, 4}», what is «a & b»?', ['{1, 2, 3, 4}', '{3}', '{1, 2}', '{1, 2, 4}'], 1, 'Intersection: shared by both.'],
+    ['With «a = {1, 2, 3}» and «b = {3, 4}», what is «a - b»?', ['{4}', '{3}', '{1, 2}', '{1, 2, 4}'], 2, 'In the left but not the right.'],
+    ['With «a = {1, 2, 3}» and «b = {3, 4}», what is «a ^ b»?', ['{1, 2, 4}', '{3}', '{1, 2, 3, 4}', '{1, 2}'], 0, 'In exactly one of the sets.'],
+    ['Which finds the ingredients you still need?', ['«have - required»', '«required - have»', '«required | have»', '«required & have»'], 1, 'What is required but not in have.'],
+    ['Which set method does NOT raise an error when the item is absent?', ['«remove()»', '«discard()»', '«pop()» on an empty set', '«del»'], 1, 'discard ignores absence.'],
+    ['Which structure is best for "has this account number been seen before?" with no duplicates?', ['List', 'Tuple', 'Set', 'String'], 2, 'Sets are for uniqueness and fast membership tests.'],
+    ['Which mode is used to write a pickle file?', ['«\'w\'»', '«\'wb\'»', '«\'a\'»', '«\'rb\'»'], 1, 'Pickle writes bytes, so binary mode.'],
+    ['Which format is human-readable and works across programming languages?', ['Pickle', 'JSON', 'A .pkl file', 'Bytecode'], 1, 'Pickle is Python-specific.'],
+  ],
+  blanks: [
+    'A dictionary maps unique {{keys}} to values.',
+    'Looking up a missing key with square brackets raises a {{KeyError}}.',
+    '«register.{{get}}(\'Ava\', \'Not found\')» returns a default instead of an error.',
+    'On a dictionary, the «in» operator tests the {{keys}}.',
+    'To loop over pairs use «for key, value in d.{{items}}():».',
+    '«d.{{values}}()» gives just the values.',
+    '«removed = students.{{pop}}(\'Ben\')» removes an entry and returns its value.',
+    'The counting pattern: «counts[item] = counts.{{get}}(item, {{0}}) + 1».',
+    'Dictionary keys must be {{hashable|immutable}}.',
+    'A set is an unordered collection of {{distinct|unique}} elements.',
+    'An empty set is created with «{{set}}()».',
+    'For sets, | is the union operator and {{&}} is the {{intersection}} operator.',
+    '«a {{-}} b» gives the items in a that are not in b.',
+    '«a {{^}} b» gives the items in exactly one of the sets.',
+    'Converting an object to bytes for storage is called {{serialisation|serialization}}.',
+    '«pickle.{{dump}}(obj, file)» saves an object and «pickle.{{load}}(file)» reads it back.',
+  ],
+  exercises: [
+    {
+      title: 'Anagram report (Lab 8, task 2)',
+      task: 'Read two words, tally the letters of each into a dictionary, say whether they are anagrams and print a report of the letters in each word.',
+      solution: `~~~
+def character_tally(text):
+    counts = {}
+    for char in text.lower():
+        if char.isalpha():
+            counts[char] = counts.get(char, 0) + 1
+    return counts
+
+def report(word, counts):
+    print(f"Letters in '{word}':")
+    for letter, count in sorted(counts.items()):
+        print(f'  {letter}: {count}')
+
+def main():
+    first = input('Enter the first word: ')
+    second = input('Enter the second word: ')
+    tally1 = character_tally(first)
+    tally2 = character_tally(second)
+    report(first, tally1)
+    report(second, tally2)
+    if tally1 == tally2:
+        print('These words are anagrams.')
+    else:
+        print('These words are NOT anagrams.')
+
+main()
+~~~
+Two dictionaries are equal when they have the same keys with the same values; order does not matter. The staff solution also shows a list approach: sort the letters of each word and compare the lists. Note it names variables «str» and «dict», which hides Python's built-ins; avoid that.`
+    },
+    {
+      title: 'Account check with retries (Lab 8, task 3)',
+      task: 'Read «charge_accounts.txt» into a list. Ask for an account number; if it is valid say so, otherwise say it is invalid and let the user try again.',
+      solution: `~~~
+def read_accounts(filename):
+    accounts = []
+    with open(filename, 'r') as input_file:
+        for row in input_file:
+            accounts.append(row.strip())
+    return accounts
+
+def main():
+    try:
+        accounts = read_accounts('charge_accounts.txt')
+    except FileNotFoundError:
+        print('The file could not be found.')
+        return
+    number = input('Enter a charge account number: ')
+    while number not in accounts:
+        print('Account number', number, 'is not valid.')
+        number = input("Try again (or 'q' to quit): ")
+        if number == 'q':
+            return
+    print('Account number', number, 'is valid.')
+
+main()
+~~~
+Converting the list to a set («set(accounts)») would make repeated membership tests faster.`
+    },
+    {
+      title: 'Morse code (Lab 8, task 4)',
+      task: 'Store the Morse code for letters and digits in a dictionary. Read a message and print it in Morse with a space between each code, ignoring anything that is not a letter or digit. «Hello World» gives «.... . .-.. .-.. --- .-- --- .-. .-.. -..».',
+      solution: `~~~
+CODES = {'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+         'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+         'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+         'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+         'Y': '-.--', 'Z': '--..',
+         '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-',
+         '5': '.....', '6': '-....', '7': '--...', '8': '---..', '9': '----.'}
+
+def encode(message):
+    result = []
+    for char in message.upper():
+        if char in CODES:                 # skips spaces and punctuation
+            result.append(CODES[char])
+    return ' '.join(result)
+
+def decode(morse):
+    lookup = {}
+    for letter, code in CODES.items():    # reverse the mapping: code -> letter
+        lookup[code] = letter
+    result = ''
+    for code in morse.split():
+        result += lookup.get(code, '?')
+    return result
+
+def main():
+    message = input('MESSAGE: ')
+    morse = encode(message)
+    print(morse)
+    print(decode(morse))
+
+main()
+~~~
+Slips in the staff solution: «def encrypt(msg, codes)» is missing its colon, so the file will not run at all (SyntaxError). Its decoder also searches every key for each code; reversing the dictionary once, as above, is simpler. The lab sheet's own example for "Hello World" is missing the final D («-..»).`
+    },
+    {
+      title: 'Scrabble score (Lab 8, task 6)',
+      task: 'Compute the Scrabble score of a word. 1 point: A E I O U L N S T R. 2: D G. 3: B C M P. 4: F H V W Y. 5: K. 8: J X. 10: Q Z. Convert the word to upper case first.',
+      solution: `~~~
+POINTS = {1: 'AEIOULNSTR', 2: 'DG', 3: 'BCMP', 4: 'FHVWY', 5: 'K', 8: 'JX', 10: 'QZ'}
+
+def build_scores():
+    scores = {}
+    for points, letters in POINTS.items():
+        for letter in letters:
+            scores[letter] = points       # letter -> points
+    return scores
+
+def word_score(word, scores):
+    total = 0
+    for ch in word.upper():
+        total += scores.get(ch, 0)        # ignore anything that is not a letter
+    return total
+
+def main():
+    scores = build_scores()
+    word = input('Enter a word: ')
+    print(word.upper(), 'scores', word_score(word, scores), 'points')
+
+main()
+~~~
+Check: PYTHON = 3 + 4 + 1 + 4 + 1 + 1 = 14. A letter-to-points dictionary means one lookup per letter. The staff solution keeps points-to-letters and searches every list for each character; it also has a stray «§» character and a broken indent in that loop, so it will not run as posted.`
+    },
+    {
+      title: 'Unique words in a file (Lab 8, task 9)',
+      task: 'Open a text file and display all the unique words in it. Hint: store each word in a set.',
+      solution: `~~~
+def unique_words(filename):
+    words = set()
+    with open(filename, 'r') as infile:
+        for line in infile:
+            for word in line.split():          # works for several words per line
+                words.add(word.lower())
+    return words
+
+def main():
+    try:
+        words = unique_words('sample_words.txt')
+    except FileNotFoundError:
+        print('The file could not be found.')
+        return
+    print(len(words), 'unique words:')
+    print(sorted(words))                       # sets have no order, so sort to display
+
+main()
+~~~
+The posted version never closes its files, and its «task4b» writes the words to the new file with nothing between them, so they run together. Add «'\\n'» after each word.`
+    },
+    {
+      title: 'Recipe assistant (worked example)',
+      task: 'Keep a dictionary of recipes where each value is a **set** of ingredients (Pancakes, Salad, Omelette). Ask which recipe the user wants and which ingredients they have (comma separated), then print what is missing or confirm they are ready to cook.',
+      solution: `~~~
+RECIPES = {
+    'Pancakes': {'flour', 'milk', 'eggs', 'sugar', 'butter'},
+    'Salad': {'lettuce', 'tomato', 'cucumber', 'olive oil', 'salt'},
+    'Omelette': {'eggs', 'milk', 'cheese', 'salt', 'pepper'}
+}
+
+def main():
+    choice = input('Enter the recipe you want to make (Pancakes, Salad, Omelette): ').title()
+    if choice not in RECIPES:
+        print('Sorry, that recipe is not available.')
+        return
+    have = set()
+    for item in input('List the ingredients you have, separated by commas: ').split(','):
+        have.add(item.strip().lower())
+    missing = RECIPES[choice] - have
+    if missing:
+        print(f"You are missing the following ingredients for {choice}: {', '.join(sorted(missing))}")
+    else:
+        print(f'You have all the ingredients needed for {choice}!')
+
+main()
+~~~
+The lecture version removes **all** spaces with «.replace(" ", "")», which turns "olive oil" into "oliveoil", so the Salad can never be complete. Stripping each item instead fixes that.`
+    },
+    {
+      title: 'Tally coffee by roast (Lab 8, task 12)',
+      task: 'Using the week 6 «coffee.txt» (lines like «Java, Dark, Beans, 10»), count how many records there are for each roast and the total quantity for each roast, using dictionaries.',
+      solution: `~~~
+def main():
+    counts = {}
+    quantities = {}
+    with open('coffee.txt', 'r') as coffee_file:
+        for line in coffee_file:
+            if line.strip():
+                descr, roast, coffee_type, qty = line.strip().split(', ')
+                counts[roast] = counts.get(roast, 0) + 1
+                quantities[roast] = quantities.get(roast, 0) + int(qty)
+
+    for roast, count in counts.items():
+        print(f'{roast}: {count} records, {quantities[roast]} kg')
+
+main()
+~~~
+Same counting pattern as «tally_staff» in the lecture, plus a second dictionary that accumulates a total per key.`
+    },
+    {
+      title: 'Expenses pie chart (Lab 8, task 10)',
+      task: 'A file «expenses.txt» has lines like «rent 1000» (and a «#Expenses» header). Read it into a dictionary and plot a pie chart with matplotlib.',
+      solution: `~~~
+import matplotlib.pyplot as plt
+
+def read_expenses(filename):
+    categories = {}
+    with open(filename, 'r') as file:
+        for line in file:
+            parts = line.split()
+            if len(parts) == 2:                    # skips the header and blank lines
+                categories[parts[0]] = float(parts[1])
+    return categories
+
+def main():
+    categories = read_expenses('expenses.txt')
+    plt.figure(figsize=(8, 8))
+    plt.pie(list(categories.values()), labels=list(categories.keys()),
+            autopct='%1.1f%%', startangle=140)
+    plt.title('Monthly Expenses')
+    plt.show()
+
+main()
+~~~
+«matplotlib» is an external library: install it first (in PyCharm, add the package to the project interpreter). «autopct» prints the percentage on each slice.`
+    },
+    {
+      title: 'Save and reload a register with pickle',
+      task: 'Build a dictionary of student names and ages from the keyboard, save it with pickle, load it back and print each entry.',
+      solution: `~~~
+import pickle
+
+def main():
+    register = {}
+    name = input("Student name (or 'done'): ").strip()
+    while name != 'done':
+        try:
+            register[name] = int(input('Student age: '))
+        except ValueError:
+            print('Age must be a whole number.')
+        name = input("Student name (or 'done'): ").strip()
+
+    with open('students.pkl', 'wb') as file:
+        pickle.dump(register, file)
+
+    with open('students.pkl', 'rb') as file:
+        loaded = pickle.load(file)
+
+    for name, age in loaded.items():
+        print(f'{name} -> {age}')
+
+main()
+~~~`
+    },
+  ]
+},
+
+/* ------------------------------------------------------------------ */
+{
+  id: 'py11', week: 8, title: 'Git and version control',
+  summary: 'Why version control, Git vs GitHub, the core workflow (init, status, add, commit), branches and merging, GitHub remotes and merge conflicts.',
+  notes: `
+## Why version control
+Saving code is not the same as tracking its history.
+- **Scenario A**: you saved your lab on one PC and log in to a different one. Where is your work?
+- **Scenario B**: you change working code and now it's broken. How do you undo it?
+- **Scenario C**: your laptop dies near a deadline.
+
+**Git** tracks changes in a project and saves clean **snapshots** of your work with a few core commands.
+
+## Git is not GitHub
+| | Git | GitHub |
+|---|---|---|
+| What | Open-source version control **tool** | A **company / cloud service** that hosts Git repositories |
+| When | 2005, by the developers of Linux | Founded 2008 |
+| Needs the other? | No: Git works without GitHub | Yes: you can't use GitHub without Git |
+Alternatives to GitHub: GitLab, Bitbucket, host-your-own. In Git-speak these are **remotes**. You don't need a remote, but it makes accessing and sharing your code easier.
+
+## First-time setup
+Commands are typed in a terminal. Tell Git who you are (once per machine), then create a repository in your project folder:
+~~~
+git config --global user.name "Your Name"
+git config --global user.email "your@email.address"
+git init
+~~~
+«git init» creates a hidden «.git» folder: that is the repository.
+
+## Core workflow
+| Command | What it does |
+|---|---|
+| «git init» | Creates a repository |
+| «git status» | Checks the state of the repository |
+| «git add <file>» (or «git add .») | **Stages** changes |
+| «git commit -m "message"» | Saves a snapshot with a message |
+| «git log» | Shows the history of commits |
+Cycle: write code → «git status» → «git add» → «git commit» → change code → status → add → commit. **Don't forget to add**: only staged changes go into the commit.
+
+## Branches (Git flow)
+Keep the working version safe and stable while you build new features. Basic principle: **no development directly on the main (master) branch**.
+~~~
+git switch -c new_branch        # create a feature branch and switch to it
+git add .
+git commit -m "message"         # make changes
+git switch main                 # back to the stable branch
+git merge new_branch            # bring the feature in
+git branch -d new_branch        # delete the old branch
+~~~
+«git branch name» creates a branch without switching; «git switch name» moves to it.
+
+Why branch even when working alone: keep contexts separate, work on features in parallel (2 to 4 active branches is a healthy limit), stay organised, experiment safely (if it goes wrong, delete the branch), and be ready for collaborators.
+
+## GitHub
+A cloud service for hosting Git repositories, so code can be shared and backed up. Recommended flow:
+1. Create a local repository and work on some code
+2. Create a remote repository on GitHub
+3. Add its URL as the remote **origin** (once)
+4. **Push** your commits to GitHub
+
+In the PC labs with VS Code: **Clone → Authenticate → Work → Commit → Sync**.
+
+**Keep university work in private repositories.** A public solution to assessed work could count as a form of plagiarism.
+
+## Merge conflicts
+A conflict happens when conflicting changes are made on different branches, or main has changed in a way the other branch doesn't reflect.
+
+Lecture example: two branches from main, «ignore_case» (adds a for loop) and «output_upper» (adds «.upper()»), both committed. «ignore_case» merges into main fine. «output_upper» then **conflicts**, because the same lines changed. Fix: inspect both versions with the editor's merge tools, choose or combine them by hand, then commit.
+`,
+  cards: [
+    ['What is version control?', 'Tracking the history of changes to a project so you can recover, undo and share work.'],
+    ['Git vs GitHub?', 'Git is the open-source version control tool. GitHub is a company and cloud service that hosts Git repositories.'],
+    ['Can you use Git without GitHub?', 'Yes. But you cannot use GitHub without Git.'],
+    ['When and why was Git created?', '2005, by developers working on the Linux operating system.'],
+    ['What is a "remote"?', 'A hosted copy of a repository, e.g. on GitHub, GitLab or Bitbucket.'],
+    ['Which commands tell Git who you are?', '«git config --global user.name "Your Name"» and «git config --global user.email "you@example.com"»'],
+    ['What does «git init» do?', 'Creates a new repository (a hidden .git folder) in the current folder.'],
+    ['What does «git status» do?', 'Shows the state of the repository: changed, staged and untracked files.'],
+    ['What does «git add» do?', 'Stages changes so they will go into the next commit.'],
+    ['What does «git commit -m "message"» do?', 'Saves a snapshot of the staged changes with a message.'],
+    ['What does «git log» show?', 'The history of commits.'],
+    ['What is the basic principle of Git flow?', 'No development directly on the main (master) branch: work on a feature branch and merge it in.'],
+    ['Command to create a branch and switch to it?', '«git switch -c new_branch»'],
+    ['How do you merge a feature branch into main?', '«git switch main» then «git merge new_branch».'],
+    ['How do you delete a merged branch?', '«git branch -d new_branch»'],
+    ['What is a merge conflict?', 'Git cannot merge automatically because conflicting changes were made to the same part of a file on different branches.'],
+    ['How do you resolve a merge conflict?', 'Inspect both versions (e.g. with VS Code\'s merge tools), choose or combine them by hand, then commit.'],
+    ['Why should university repositories be private?', 'A public solution to assessed work could count as a form of plagiarism.'],
+    ['The lab flow for GitHub in VS Code?', 'Clone → Authenticate → Work → Commit → Sync.'],
+    ['Give three reasons to branch as a solo developer.', 'Keep contexts separate, work in parallel, stay organised, experiment safely, be ready for collaboration.'],
+  ],
+  mcq: [
+    ['Which command stages changes?', ['«git commit»', '«git add»', '«git status»', '«git init»'], 1, 'add stages; commit saves the snapshot.'],
+    ['Which command saves a snapshot with a message?', ['«git add .»', '«git commit -m "msg"»', '«git status»', '«git log»'], 1, 'A commit is a snapshot.'],
+    ['Which command creates a repository?', ['«git init»', '«git start»', '«git new»', '«git config»'], 0, 'It creates the hidden .git folder.'],
+    ['Which statement is true?', ['Git and GitHub are the same thing', 'You need GitHub to use Git', 'You can use Git without GitHub', 'GitHub was created before Git'], 2, 'Git is the tool; GitHub hosts repositories.'],
+    ['You changed a file and ran «git commit» without «git add». What happens?', ['The change is committed', 'The change is not included in the commit', 'The file is deleted', 'A new branch is created'], 1, 'Only staged changes are committed.'],
+    ['Which creates a new branch AND switches to it?', ['«git branch feature»', '«git switch -c feature»', '«git merge feature»', '«git add feature»'], 1, '-c means create.'],
+    ['To merge «ignore_case» into main you first…', ['Delete ignore_case', 'Switch to main', 'Run git init', 'Push to GitHub'], 1, 'You merge into the branch you are on.'],
+    ['GitLab and Bitbucket are…', ['Programming languages', 'Alternatives to GitHub', 'Git commands', 'Python libraries'], 1, 'All are remotes for Git.'],
+    ['A merge conflict happens when…', ['You forget a commit message', 'Two branches change the same lines differently', 'The repository is private', 'You run git status twice'], 1, 'Git cannot decide which version to keep.'],
+    ['Your working code breaks after several changes. Which tool lets you get back to the last working snapshot?', ['Pickle', 'Git', 'A set', 'A dictionary'], 1, 'Scenario B from the lecture.'],
+    ['Why keep assessed work in a private repository?', ['Private repos run faster', 'Public solutions could count as plagiarism', 'Git requires it', 'Public repos cannot be cloned'], 1, 'You could be liable for sharing a solution.'],
+    ['Which command shows the commit history?', ['«git status»', '«git log»', '«git add»', '«git history»'], 1, 'git log.'],
+  ],
+  blanks: [
+    '«git {{init}}» creates a new repository.',
+    '«git {{status}}» checks the state of the repository.',
+    '«git {{add}}» stages changes.',
+    '«git {{commit}} -m "message"» saves a snapshot.',
+    '«git {{log}}» shows the commit history.',
+    '«git switch {{-c}} new_branch» creates a branch and switches to it.',
+    '«git {{merge}} new_branch» brings a branch\'s changes into the current branch.',
+    'GitHub, GitLab and Bitbucket are known in Git as {{remotes}}.',
+    'No development should be done directly on the {{main|master}} branch.',
+    'University projects on GitHub should be {{private}}.',
+  ],
+  exercises: [
+    {
+      title: 'Put your lab under version control',
+      task: 'Write down the terminal commands to: set your name and email, make your lab folder a repository, check its state, stage «people_search.py», commit it, then view the history.',
+      solution: `~~~
+git config --global user.name "Your Name"
+git config --global user.email "your@email.address"
+git init
+git status
+git add people_search.py
+git commit -m "V1.0 people search"
+git log
+~~~
+The config lines are only needed once per machine. After every later change: «git status», «git add», «git commit».`
+    },
+    {
+      title: 'Add a feature on a branch',
+      task: 'You want to make the people search ignore case without risking the working version. Write the commands to create a branch called «ignore_case», commit the change there, merge it into main and tidy up.',
+      solution: `~~~
+git switch -c ignore_case
+# ... edit people_search.py ...
+git add people_search.py
+git commit -m "V1.1 ignore case implemented"
+git switch main
+git merge ignore_case
+git branch -d ignore_case
+~~~
+The lecture does the first step as two commands: «git branch ignore_case» then «git switch ignore_case». Switching back to main before merging lets you see the original is untouched.`
+    },
+    {
+      title: 'Explain the conflict',
+      task: 'Branches «ignore_case» and «output_upper» were both created from main and both changed the same print line. «ignore_case» merged cleanly. Explain why merging «output_upper» fails and what you do about it.',
+      solution: `Main now contains the «ignore_case» version of that line, which «output_upper» never saw. Both branches changed the **same lines** in different ways, so Git cannot choose: it stops with a **merge conflict** and marks both versions in the file.
+
+To resolve it: open the file (VS Code shows "current" and "incoming" changes), decide how the final line should look (keep one, or combine both so it ignores case **and** prints upper case), remove the conflict markers, then «git add» the file and «git commit» to finish the merge.`
+    },
+  ]
+},
+
   ]
 });

@@ -106,7 +106,7 @@
       if (/^\|/.test(line)) {
         const rows = [];
         while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
-        const cells = function (r) { return r.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); };
+        const cells = function (r) { return r.replace(/«[^»]*»/g, function (c) { return c.replace(/\|/g, '\u0002'); }).replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim().replace(/\u0002/g, '|'); }); };
         let t = '<div class="tablewrap"><table><thead><tr>' + cells(rows[0]).map(function (c) { return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
         rows.slice(2).forEach(function (r) { t += '<tr>' + cells(r).map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>'; });
         html += t + '</tbody></table></div>';
@@ -537,11 +537,15 @@
   /* ---------------- Fill the blanks (per topic) ---------------- */
   function blankHtml(item, key) {
     let gi = 0;
-    return parseBlank(item.t).map(function (p) {
-      if (p.text !== undefined) return inline(p.text);
+    // Gaps become placeholders first so a gap inside «code» keeps its code styling.
+    const gaps = [];
+    const text = parseBlank(item.t).map(function (p) {
+      if (p.text !== undefined) return p.text;
       const w = Math.max(7, Math.min(22, p.answers[0].length + 3));
-      return '<input class="gap" style="width:' + w + 'ch" data-key="' + key + '" data-g="' + (gi++) + '" aria-label="Blank" autocomplete="off" autocapitalize="off" spellcheck="false">';
+      gaps.push('<input class="gap" style="width:' + w + 'ch" data-key="' + key + '" data-g="' + (gi++) + '" aria-label="Blank" autocomplete="off" autocapitalize="off" spellcheck="false">');
+      return '\u0001' + (gaps.length - 1) + '\u0001';
     }).join('');
+    return inline(text).replace(/\u0001(\d+)\u0001/g, function (_, i) { return gaps[Number(i)]; });
   }
   function renderBlanks(body, t) {
     const items = view.blankOrder && view.blankOrder.topic === t.id ? view.blankOrder.items : shuffle(t.blankItems);

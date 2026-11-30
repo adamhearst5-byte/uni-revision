@@ -22,6 +22,10 @@ MAP = {
     'com161-w5-functions': 'py5',
     'com161-ai-prompting': 'py6',
     'com161-w6-files-errors': 'py7',
+    'com161-w7-lists-tuples': 'py8',
+    'com161-w7-clean-defensive-coding': 'py9',
+    'com161-w8-dictionaries-sets': 'py10',
+    'com161-w8-git': 'py11',
 }
 
 
